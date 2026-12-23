@@ -1,83 +1,60 @@
 package com.example.demo.service;
 
-import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.example.demo.common.constants.CodeType;
+import com.example.demo.common.generator.CodeGenerator;
 import com.example.demo.entity.Role;
-import com.example.demo.mapper.RoleMapper;
 import com.example.demo.repository.RoleRepository;
 import com.example.demo.service.iService.IRoleService;
-import com.example.demo.viewModel.roleVM.*;
-
-import lombok.RequiredArgsConstructor;
+import com.example.demo.viewModel.roleVM.RoleFilter;
 
 @Service
-@RequiredArgsConstructor
-public class RoleService implements IRoleService {
-    private final RoleRepository roleRepository;
-    private final RoleMapper roleMapper;
+public class RoleService extends BaseService<Role, RoleFilter, RoleRepository>
+        implements IRoleService {
 
-    public Role loadRoleByName(String name) {
-
-        return roleRepository.findByName(name)
-                .orElseThrow(() -> new RuntimeException(
-                        "Role not found: " + name));
+    public RoleService(RoleRepository repository, CodeGenerator codeGenerator) {
+        super(repository, codeGenerator);
     }
 
-    // Get All Users
-    public Page<RoleResponse> getAllRoles(
-            Pageable pageable,
-            RoleFilter filter) {
+    @Override
+    protected CodeType getCodeType() {
+        return CodeType.ROLE;
+    }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByName(String name) {
+        return name != null && repository.existsByNameIgnoreCase(name.trim());
+    }
+
+    @Override
+    protected Specification<Role> buildCustomSpec(RoleFilter filter) {
         Specification<Role> spec = (root, query, cb) -> cb.conjunction();
-
-        // Filter ID
-        if (filter.getId() != null) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("id"), filter.getId()));
+        if (filter == null) {
+            return spec;
         }
 
-        // Filter name
         if (filter.getName() != null && !filter.getName().isBlank()) {
-            spec = spec.and((root, query, cb) -> cb.like(
-                    cb.lower(root.get("name")),
-                    "%" + filter.getName().trim().toLowerCase() + "%"));
+            String like = "%" + filter.getName().trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.like(cb.lower(root.get("name")), like));
         }
 
-        // Filter code
-        if (filter.getCode() != null && !filter.getCode().isBlank()) {
-            spec = spec.and((root, query, cb) -> cb.like(
-                    cb.lower(root.get("code")),
-                    "%" + filter.getCode().trim().toLowerCase() + "%"));
+        if (filter.getDescription() != null && !filter.getDescription().isBlank()) {
+            String like = "%" + filter.getDescription().trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.like(cb.lower(root.get("description")), like));
         }
 
-        // Filter active
-        if (filter.getActive() != null) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("active"), filter.getActive()));
+        return spec;
+    }
+
+    @Override
+    protected void beforeCreate(Role entity) {
+        super.beforeCreate(entity);
+        if (existsByName(entity.getName())) {
+            throw new IllegalArgumentException("Role đã tồn tại với name: " + entity.getName());
         }
-
-        // Filter createdAt
-        if (filter.getCreatedAtFrom() != null) {
-            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(
-                    root.get("createdAt"),
-                    filter.getCreatedAtFrom()));
-        }
-
-        if (filter.getCreatedAtTo() != null) {
-            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(
-                    root.get("createdAt"),
-                    filter.getCreatedAtTo()));
-        }
-
-        // Filter createdBy
-        if (filter.getCreatedBy() != null && !filter.getCreatedBy().isBlank()) {
-            spec = spec.and((root, query, cb) -> cb.like(
-                    cb.lower(root.get("createdBy")),
-                    "%" + filter.getCreatedBy().trim().toLowerCase() + "%"));
-        }
-
-        Page<Role> roles = roleRepository.findAll(spec, pageable);
-
-        return roles.map(roleMapper::toResponse);
     }
 }

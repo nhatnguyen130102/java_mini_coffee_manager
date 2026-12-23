@@ -13,10 +13,12 @@ import com.example.demo.repository.PositionRepository;
 import com.example.demo.service.PositionService;
 import com.example.demo.viewModel.positionVM.PositionFilter;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/admin/api/positions")
+@Tag(name = "Position")
 public class PositionController
         extends BaseController<Position, PositionFilter, PositionRepository, PositionService> {
 

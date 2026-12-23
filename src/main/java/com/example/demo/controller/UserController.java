@@ -17,10 +17,12 @@ import com.example.demo.viewModel.userVM.UserCreateRequest;
 import com.example.demo.viewModel.userVM.UserFilter;
 import com.example.demo.viewModel.userVM.UserResponse;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/admin/api/users")
+@Tag(name = "User")
 public class UserController extends BaseController<User, UserFilter, UserRepository, UserService> {
 
         public UserController(UserService userService) {

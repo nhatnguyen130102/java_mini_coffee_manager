@@ -2,11 +2,11 @@ package com.example.demo.viewModel.roleVM;
 
 import com.example.demo.viewModel.BaseFilterVM;
 
-import lombok.*;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
-@NoArgsConstructor
-@EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
 public class RoleFilter extends BaseFilterVM {
     private String name;
     private String description;

@@ -1,47 +1,65 @@
 package com.example.demo.controller;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.example.demo.common.pagination.PaginationUtils;
-import com.example.demo.common.response.ApiResponse;
-import com.example.demo.service.RoleService;
-import com.example.demo.viewModel.roleVM.RoleFilter;
-import com.example.demo.viewModel.roleVM.RoleResponse;
-import lombok.RequiredArgsConstructor;
-
 import java.util.List;
 
 import org.springdoc.core.annotations.ParameterObject;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+
+import com.example.demo.common.response.ApiResponse;
+import com.example.demo.entity.Role;
+import com.example.demo.repository.RoleRepository;
+import com.example.demo.service.RoleService;
+import com.example.demo.viewModel.roleVM.RoleFilter;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/admin/api/role")
-@RequiredArgsConstructor
-public class RoleController {
-        public final RoleService roleService;
+@RequestMapping("/admin/api/roles")
+@Tag(name = "Role")
+public class RoleController
+        extends BaseController<Role, RoleFilter, RoleRepository, RoleService> {
 
-        @GetMapping("/getAll")
-            @PreAuthorize("@permissionService.hasPermission(authentication.principal.id, 'ROLE', 'VIEW')")
-        public ResponseEntity<ApiResponse<List<RoleResponse>>> getAllRoles(
-                        @RequestParam(defaultValue = "1") int page,
-                        @RequestParam(defaultValue = "10") int pageSize,
-                        @ParameterObject RoleFilter filter) {
-                Pageable pageable = PaginationUtils.createPageable(
-                                page,
-                                pageSize);
+    public RoleController(RoleService service) {
+        super(service);
+    }
 
-                Page<RoleResponse> users = roleService.getAllRoles(
-                                pageable, filter);
+    @GetMapping("/getAll")
+    @PreAuthorize("@permissionService.hasPermission(authentication.principal.id, 'ROLE', 'VIEW')")
+    public ResponseEntity<ApiResponse<List<Role>>> getAllRoles(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @ParameterObject RoleFilter filter) {
+        return doGetAll(page, pageSize, filter);
+    }
 
-                return ResponseEntity.ok(
-                                ApiResponse.page(
-                                                "Lấy danh sách người dùng thành công",
-                                                users));
-        }
+    @GetMapping("/{id}")
+    @PreAuthorize("@permissionService.hasPermission(authentication.principal.id, 'ROLE', 'VIEW')")
+    public ResponseEntity<ApiResponse<Role>> getRoleById(@PathVariable Long id) {
+        return doGetById(id);
+    }
+
+    @PostMapping("/create")
+    @PreAuthorize("@permissionService.hasPermission(authentication.principal.id, 'ROLE', 'CREATE')")
+    public ResponseEntity<ApiResponse<Role>> createRole(@Valid @RequestBody Role body) {
+        return doCreate(body);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("@permissionService.hasPermission(authentication.principal.id, 'ROLE', 'UPDATE')")
+    public ResponseEntity<ApiResponse<Role>> updateRole(
+            @PathVariable Long id,
+            @Valid @RequestBody Role body) {
+        return doUpdate(id, body);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("@permissionService.hasPermission(authentication.principal.id, 'ROLE', 'DELETE')")
+    public ResponseEntity<ApiResponse<Void>> deleteRole(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "true") boolean soft) {
+        return doDelete(id, soft);
+    }
 }

@@ -5,15 +5,12 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useRoles } from "@/features/role";
 import { useUserDetail } from "../services/users.queries";
 import { useCreateUser, useUpdateUser } from "../services/users.mutations";
@@ -21,6 +18,7 @@ import { userSchema, type UserFormValues } from "../services/user.schema";
 import type { User } from "../types";
 import { FormInput } from "@/components/shared/form-input";
 import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
 
 interface UserFormDialogProps {
     open: boolean;
@@ -306,20 +304,18 @@ export function UserFormDialog({
                     </div>
 
                     {/* Active */}
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="user-active"
-                            checked={isActive}
-                            disabled={isPending || isInitializing}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="user-active">Đang hoạt động</Label>
-                    </div>
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {/* API Error */}
                     {apiError && (

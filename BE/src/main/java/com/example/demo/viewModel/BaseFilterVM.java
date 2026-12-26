@@ -17,4 +17,6 @@ public class BaseFilterVM {
     private LocalDateTime updatedAtFrom;
     private LocalDateTime updatedAtTo;
     private String updatedBy;
+    private String sortBy;
+    private String sortDir;
 }

@@ -1,8 +1,5 @@
 package com.example.demo.service;
 
-import java.util.concurrent.TimeUnit;
-
-import org.hibernate.usertype.UserType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;

@@ -1,0 +1,30 @@
+import { cleanQueryParams, http } from "@/lib/http";
+import type { PageResult } from "@/types/api.types";
+import type {
+    EmployeeSchedule,
+    EmployeeSchedulePayload,
+    EmployeeScheduleQueryParams,
+} from "../types";
+
+const BASE_PATH = "/employee-schedules";
+
+export const employeeScheduleApi = {
+    getAll: (params: EmployeeScheduleQueryParams): Promise<PageResult<EmployeeSchedule>> =>
+        http.page<EmployeeSchedule>(`${BASE_PATH}/getAll`, {
+            params: cleanQueryParams(params),
+        }),
+
+    getById: (id: number): Promise<EmployeeSchedule> =>
+        http.get<EmployeeSchedule>(`${BASE_PATH}/${id}`),
+
+    create: (payload: EmployeeSchedulePayload): Promise<EmployeeSchedule> =>
+        http.post<EmployeeSchedule, EmployeeSchedulePayload>(`${BASE_PATH}/create`, payload),
+
+    update: (id: number, payload: EmployeeSchedulePayload): Promise<EmployeeSchedule> =>
+        http.put<EmployeeSchedule, EmployeeSchedulePayload>(`${BASE_PATH}/${id}`, payload),
+
+    delete: (id: number, soft = false): Promise<void> =>
+        http.delete<void>(`${BASE_PATH}/${id}`, {
+            params: { soft },
+        }),
+};

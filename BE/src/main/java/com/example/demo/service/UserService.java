@@ -12,8 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.common.constants.CodeType;
 import com.example.demo.common.generator.CodeGenerator;
+import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
 import com.example.demo.mapper.UserMapper;
+import com.example.demo.repository.RoleRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.CustomUserDetails;
 import com.example.demo.service.iService.IUserService;
@@ -24,7 +26,7 @@ import com.example.demo.viewModel.userVM.UserResponse;
 @Service
 public class UserService extends BaseService<User, UserFilter, UserRepository>
         implements UserDetailsService, IUserService {
-
+    private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
@@ -32,10 +34,12 @@ public class UserService extends BaseService<User, UserFilter, UserRepository>
             UserRepository repository,
             CodeGenerator codeGenerator,
             UserMapper userMapper,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            RoleRepository roleRepository) {
         super(repository, codeGenerator);
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.roleRepository = roleRepository;
     }
 
     @Override
@@ -100,7 +104,10 @@ public class UserService extends BaseService<User, UserFilter, UserRepository>
     @Transactional
     public UserResponse createUser(UserCreateRequest request) {
         User user = userMapper.toEntity(request);
+        Role role = roleRepository.findById(request.getRoleId())
+                .orElseThrow(() -> new RuntimeException("Role not found"));
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(role);
         // code và active tự gán trong BaseService.beforeCreate()
         User savedUser = create(user);
         return userMapper.toResponse(savedUser);

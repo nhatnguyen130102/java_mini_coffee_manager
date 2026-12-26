@@ -19,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import jakarta.servlet.DispatcherType;
 
@@ -26,70 +27,70 @@ import jakarta.servlet.DispatcherType;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class WebSecurityConfig {
-    // 1. Authentication Manager
-    @Bean
-    public AuthenticationManager authenticationManager(
-            UserService userService,
-            PasswordEncoder passwordEncoder) {
+        // 1. Authentication Manager
+        @Bean
+        public AuthenticationManager authenticationManager(
+                        UserService userService,
+                        PasswordEncoder passwordEncoder) {
 
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userService);
+                DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userService);
 
-        authProvider.setPasswordEncoder(passwordEncoder);
+                authProvider.setPasswordEncoder(passwordEncoder);
 
-        return new ProviderManager(authProvider);
-    }
+                return new ProviderManager(authProvider);
+        }
 
-    // 2. Security Filter Chain
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            JwtTokenProvider tokenProvider,
-            UserService userService) throws Exception {
+        // 2. Security Filter Chain
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        JwtTokenProvider tokenProvider,
+                        CorsConfigurationSource corsConfigurationSource,
+                        UserService userService) throws Exception {
 
-        JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(
-                tokenProvider,
-                userService);
+                JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(
+                                tokenProvider,
+                                userService);
 
-        http
-                .csrf(csrf -> csrf.disable())
+                http
+                                .csrf(csrf -> csrf.disable())
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource))
+                                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                .sessionManagement(session -> session.sessionCreationPolicy(
-                        SessionCreationPolicy.STATELESS))
+                                .authorizeHttpRequests(auth -> auth
 
-                .authorizeHttpRequests(auth -> auth
+                                                .dispatcherTypeMatchers(
+                                                                DispatcherType.ERROR)
+                                                .permitAll()
 
-                        .dispatcherTypeMatchers(
-                                DispatcherType.ERROR)
-                        .permitAll()
+                                                // Cho phép truy cập trang chủ
+                                                .requestMatchers(
+                                                                // "",
+                                                                "/",
+                                                                "/index.html")
+                                                .permitAll()
 
-                        // Cho phép truy cập trang chủ
-                        .requestMatchers(
-                                // "",
-                                "/",
-                                "/index.html")
-                        .permitAll()
+                                                // 1. Cho phép truy cập Swagger UI
+                                                .requestMatchers(
+                                                                "/swagger-ui/**",
+                                                                "/swagger-ui.html",
+                                                                "/v3/api-docs/**")
+                                                .permitAll()
 
-                        // 1. Cho phép truy cập Swagger UI
-                        .requestMatchers(
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/v3/api-docs/**")
-                        .permitAll()
+                                                // 2. Cho phép đăng nhập và đăng ký
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/admin/api/auth/login",
+                                                                "/admin/api/auth/register")
+                                                .permitAll()
 
-                        // 2. Cho phép đăng nhập và đăng ký
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/admin/api/auth/login",
-                                "/admin/api/auth/register")
-                        .permitAll()
+                                                // 3. Các API còn lại phải có JWT hợp lệ
+                                                .anyRequest().authenticated())
 
-                        // 3. Các API còn lại phải có JWT hợp lệ
-                        .anyRequest().authenticated())
+                                .addFilterBefore(
+                                                jwtFilter,
+                                                UsernamePasswordAuthenticationFilter.class);
 
-                .addFilterBefore(
-                        jwtFilter,
-                        UsernamePasswordAuthenticationFilter.class);
-
-        return http.build();
-    }
+                return http.build();
+        }
 }

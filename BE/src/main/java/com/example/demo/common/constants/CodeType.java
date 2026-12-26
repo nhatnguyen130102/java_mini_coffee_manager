@@ -25,7 +25,9 @@ public enum CodeType {
     EMPLOYEE_VIOLATION("seq_employee_violations_code", "VIO"),
     EMPLOYEE_REWARD("seq_employee_rewards_code", "RWD"),
     NOTIFICATION("seq_notifications_code", "NTF"),
-    EMPLOYEE_NOTIFICATION("seq_employee_notifications_code", "ENTF");
+    EMPLOYEE_NOTIFICATION("seq_employee_notifications_code", "ENTF"),
+    SYS_FILE("seq_sys_files_code", "SFL"),
+    SYS_FUNCTION("seq_sys_functions_code", "SFN");
 
     private final String sequenceName;
     private final String prefix;

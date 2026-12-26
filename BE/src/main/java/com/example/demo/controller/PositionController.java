@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +23,25 @@ import jakarta.validation.Valid;
 public class PositionController
         extends BaseController<Position, PositionFilter, PositionRepository, PositionService> {
 
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id",
+            "code",
+            "name",
+            "baseSalary",
+            "description",
+            "active",
+            "createdAt",
+            "createdBy",
+            "updatedAt",
+            "updatedBy");
+
     public PositionController(PositionService service) {
         super(service);
+    }
+
+    @Override
+    protected Set<String> getAllowedSortFields() {
+        return ALLOWED_SORT_FIELDS;
     }
 
     @GetMapping("/getAll")

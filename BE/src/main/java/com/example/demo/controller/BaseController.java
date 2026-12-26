@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,18 +18,40 @@ import com.example.demo.viewModel.BaseFilterVM;
 
 public abstract class BaseController<T extends BaseEntity, F extends BaseFilterVM, R extends BaseRepository<T>, S extends BaseService<T, F, R>> {
 
+    protected static final Set<String> DEFAULT_SORT_FIELDS = Set.of(
+            "id",
+            "code",
+            "active",
+            "createdAt",
+            "createdBy",
+            "updatedAt",
+            "updatedBy");
+
     protected final S service;
 
     protected BaseController(S service) {
         this.service = service;
     }
 
+    protected Set<String> getAllowedSortFields() {
+        return DEFAULT_SORT_FIELDS;
+    }
+
     protected Pageable toPageable(int page, int pageSize) {
         return PaginationUtils.createPageable(page, pageSize);
     }
 
+    protected Pageable toPageable(int page, int pageSize, F filter) {
+        return PaginationUtils.createPageable(
+                page,
+                pageSize,
+                filter != null ? filter.getSortBy() : null,
+                filter != null ? filter.getSortDir() : null,
+                getAllowedSortFields());
+    }
+
     protected ResponseEntity<ApiResponse<List<T>>> doGetAll(int page, int pageSize, F filter) {
-        Page<T> result = service.findAll(toPageable(page, pageSize), filter);
+        Page<T> result = service.findAll(toPageable(page, pageSize, filter), filter);
         return ResponseEntity.ok(ApiResponse.page("Lấy danh sách thành công", result));
     }
 

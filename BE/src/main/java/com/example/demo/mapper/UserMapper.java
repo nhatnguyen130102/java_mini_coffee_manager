@@ -22,8 +22,12 @@ public interface UserMapper {
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "username", source = "username")
     @Mapping(target = "email", source = "email")
+    @Mapping(target = "password", source = "password")
+    @Mapping(target = "phoneNumber", source = "phoneNumber")
+    @Mapping(target = "fullName", source = "fullName")
+    @Mapping(target = "address", source = "address")
     User toEntity(UserCreateRequest request);
-
+    
     // RegisterRequest -> Entity
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "username", source = "username")

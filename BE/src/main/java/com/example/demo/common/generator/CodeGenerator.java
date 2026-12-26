@@ -7,8 +7,6 @@ import org.springframework.stereotype.Component;
 
 import com.example.demo.common.constants.CodeType;
 
-import lombok.RequiredArgsConstructor;
-
 @Component
 public class CodeGenerator {
 

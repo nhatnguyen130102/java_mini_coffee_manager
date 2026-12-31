@@ -1,23 +1,21 @@
 import { EntityDetailDialog } from "@/components/shared/entity-detail/entity-detail-dialog";
-
-import { useUserDetail } from "../services/users.queries";
 import { userDetailConfig } from "../configs/user-detail.config";
+import { useUserDetail } from "../services/user.queries";
 
-
-interface Props {
-    userId: number | null;
+interface UserDetailDialogProps {
+    itemId: number | null;
     onClose: () => void;
 }
 
 export function UserDetailDialog({
-    userId,
+    itemId,
     onClose,
-}: Props) {
-    const query = useUserDetail(userId);
+}: UserDetailDialogProps) {
+    const query = useUserDetail(itemId);
 
     return (
         <EntityDetailDialog
-            open={userId !== null}
+            open={itemId !== null}
             onClose={onClose}
             data={query.data}
             isLoading={query.isLoading}

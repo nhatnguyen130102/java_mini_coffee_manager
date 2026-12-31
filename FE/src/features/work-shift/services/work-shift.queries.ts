@@ -11,7 +11,9 @@ export const workShiftKeys = {
     detail: (id: number) => [...workShiftKeys.details(), id] as const,
 };
 
-export function useWorkShifts(params: WorkShiftQueryParams) {
+const DEFAULT_WORK_SHIFT_QUERY: WorkShiftQueryParams = { page: 1, pageSize: 100 };
+
+export function useWorkShifts(params: WorkShiftQueryParams = DEFAULT_WORK_SHIFT_QUERY) {
     return useQuery({
         queryKey: workShiftKeys.list(params),
         queryFn: () => workShiftApi.getAll(params),

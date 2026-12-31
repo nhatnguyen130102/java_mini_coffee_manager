@@ -11,7 +11,9 @@ export const notificationKeys = {
     detail: (id: number) => [...notificationKeys.details(), id] as const,
 };
 
-export function useNotifications(params: NotificationQueryParams) {
+const DEFAULT_NOTIFICATION_QUERY: NotificationQueryParams = { page: 1, pageSize: 100 };
+
+export function useNotifications(params: NotificationQueryParams = DEFAULT_NOTIFICATION_QUERY) {
     return useQuery({
         queryKey: notificationKeys.list(params),
         queryFn: () => notificationApi.getAll(params),

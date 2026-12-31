@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreatePayment,
     useUpdatePayment,
 } from "../services/payment.mutations";
+
 import {
     paymentSchema,
     type PaymentFormValues,
 } from "../services/payment.schema";
+
 import type { Payment } from "../types";
 
 interface PaymentFormDialogProps {
@@ -38,8 +43,10 @@ export function PaymentFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: order
 
+
     const createMutation = useCreatePayment();
     const updateMutation = useUpdatePayment();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -83,8 +90,11 @@ export function PaymentFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: PaymentFormValues) {
         try {
@@ -93,11 +103,18 @@ export function PaymentFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật thanh toán thành công");
+
+                toast.success(
+                    "Cập nhật thanh toán thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm thanh toán thành công");
+
+                toast.success(
+                    "Thêm thanh toán thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -114,7 +131,9 @@ export function PaymentFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật thanh toán" : "Thêm thanh toán"}
+                        {isEdit
+                            ? "Cập nhật thanh toán"
+                            : "Thêm thanh toán"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -123,90 +142,77 @@ export function PaymentFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="payment-paymentMethod">Payment Method</Label>
-                        <Input
-                            id="payment-paymentMethod"
-                            placeholder="Nhập payment method"
-                            disabled={isPending}
-                            {...register("paymentMethod")}
-                        />
-                        {errors.paymentMethod && (
-                            <p className="text-xs text-destructive">
-                                {errors.paymentMethod.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payment-amount">Số tiền</Label>
-                        <Input
-                            id="payment-amount"
-                            type="number"
-                            disabled={isPending}
-                            {...register("amount", { valueAsNumber: true })}
-                        />
-                        {errors.amount && (
-                            <p className="text-xs text-destructive">
-                                {errors.amount.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payment-paidAt">Paid At</Label>
-                        <Input
-                            id="payment-paidAt"
-                            placeholder="Nhập paid at"
-                            disabled={isPending}
-                            {...register("paidAt")}
-                        />
-                        {errors.paidAt && (
-                            <p className="text-xs text-destructive">
-                                {errors.paidAt.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payment-transactionRef">Transaction Ref</Label>
-                        <Input
-                            id="payment-transactionRef"
-                            placeholder="Nhập transaction ref"
-                            disabled={isPending}
-                            {...register("transactionRef")}
-                        />
-                        {errors.transactionRef && (
-                            <p className="text-xs text-destructive">
-                                {errors.transactionRef.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payment-status">Trạng thái</Label>
-                        <Input
-                            id="payment-status"
-                            placeholder="Nhập trạng thái"
-                            disabled={isPending}
-                            {...register("status")}
-                        />
-                        {errors.status && (
-                            <p className="text-xs text-destructive">
-                                {errors.status.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="payment-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="payment-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="payment-paymentMethod"
+                        name="paymentMethod"
+                        label="Payment Method"
+                        type="text"
+                        placeholder="Nhập payment method"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="payment-amount"
+                                name="amount"
+                                label="Số tiền"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="payment-paidAt"
+                        name="paidAt"
+                        label="Paid At"
+                        type="text"
+                        placeholder="Nhập paid at"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="payment-transactionRef"
+                        name="transactionRef"
+                        label="Transaction Ref"
+                        type="text"
+                        placeholder="Nhập transaction ref"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="payment-status"
+                        name="status"
+                        label="Trạng thái"
+                        type="text"
+                        placeholder="Nhập trạng thái"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -228,10 +234,15 @@ export function PaymentFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

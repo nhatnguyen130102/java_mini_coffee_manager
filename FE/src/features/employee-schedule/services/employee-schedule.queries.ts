@@ -11,7 +11,9 @@ export const employeeScheduleKeys = {
     detail: (id: number) => [...employeeScheduleKeys.details(), id] as const,
 };
 
-export function useEmployeeSchedules(params: EmployeeScheduleQueryParams) {
+const DEFAULT_EMPLOYEE_SCHEDULE_QUERY: EmployeeScheduleQueryParams = { page: 1, pageSize: 100 };
+
+export function useEmployeeSchedules(params: EmployeeScheduleQueryParams = DEFAULT_EMPLOYEE_SCHEDULE_QUERY) {
     return useQuery({
         queryKey: employeeScheduleKeys.list(params),
         queryFn: () => employeeScheduleApi.getAll(params),

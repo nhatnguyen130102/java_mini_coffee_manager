@@ -29,7 +29,7 @@ export const productDetailConfig: EntityDetailConfig<Product> = {
                     type: "number",
                 },
                 {
-                    key: "unit",
+                    key: "unit.name",
                     label: "Đơn vị",
                 },
                 {

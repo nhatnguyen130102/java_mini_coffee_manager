@@ -39,4 +39,6 @@ export interface EmployeeScheduleQueryParams {
     active?: boolean;
     status?: string;
     note?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

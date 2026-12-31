@@ -71,6 +71,7 @@ export function getPaymentColumns({
         }),
         columnHelper.accessor("order", {
             header: "Đơn hàng",
+            enableSorting: false,
             cell: ({ getValue }) => {
                 const ref = getValue();
                 return ref?.name || ref?.code || (ref?.id ? `#${ref.id}` : "--");

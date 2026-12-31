@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/orders";
+const DEFAULT_ORDER_QUERY: OrderQueryParams = { page: 1, pageSize: 100 };
 
 export const orderApi = {
-    getAll: (params: OrderQueryParams): Promise<PageResult<Order>> =>
+    getAll: (params: OrderQueryParams = DEFAULT_ORDER_QUERY): Promise<PageResult<Order>> =>
         http.page<Order>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

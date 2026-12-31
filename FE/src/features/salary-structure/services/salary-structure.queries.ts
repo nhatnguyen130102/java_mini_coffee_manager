@@ -11,7 +11,9 @@ export const salaryStructureKeys = {
     detail: (id: number) => [...salaryStructureKeys.details(), id] as const,
 };
 
-export function useSalaryStructures(params: SalaryStructureQueryParams) {
+const DEFAULT_SALARY_STRUCTURE_QUERY: SalaryStructureQueryParams = { page: 1, pageSize: 100 };
+
+export function useSalaryStructures(params: SalaryStructureQueryParams = DEFAULT_SALARY_STRUCTURE_QUERY) {
     return useQuery({
         queryKey: salaryStructureKeys.list(params),
         queryFn: () => salaryStructureApi.getAll(params),

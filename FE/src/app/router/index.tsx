@@ -32,9 +32,13 @@ import ProductRecipePage from "@/features/product-recipe/pages/product-recipe-pa
 import SalaryStructurePage from "@/features/salary-structure/pages/salary-structure-page";
 import SupplierPage from "@/features/supplier/pages/supplier-page";
 import WorkShiftPage from "@/features/work-shift/pages/work-shift-page";
-import RolePage from "@/features/role/pages/role-page";
 import SysFilePage from "@/features/sys-file/pages/sys-file-page";
 import SysFunctionPage from "@/features/sys-function/pages/sys-function-page";
+import MainPage from "@/features/role/pages/main-page";
+import RolePage from "@/features/role/pages/role-page";
+import RoleFunctionPermissionPage from "@/features/role-function-permission/pages/role-function-permission-page";
+import SidebarFunctionMappingPage from "@/features/sidebar-function-mapping/pages/sidebar-function-mapping-page";
+import UnitPage from "@/features/unit/pages/unit-page";
 function PlaceholderPage() {
     return <div>Trang đang được phát triển</div>;
 }
@@ -100,7 +104,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "/roles",
-                        element: <RolePage />,
+                        element: <MainPage />,
                     },
                     {
                         path: "/attendance-records",
@@ -185,6 +189,18 @@ export const router = createBrowserRouter([
                     {
                         path: "/idx-sys-function-module",
                         element: <SysFunctionPage />,
+                    },
+                    {
+                        path: "/uk-role-function-permission",
+                        element: <RoleFunctionPermissionPage />,
+                    },
+                    {
+                        path: "/sidebar-function-mappings",
+                        element: <SidebarFunctionMappingPage />,
+                    },
+                    {
+                        path: "/units",
+                        element: <UnitPage />,
                     },
                 ],
             },

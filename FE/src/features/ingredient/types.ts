@@ -41,4 +41,6 @@ export interface IngredientQueryParams {
     active?: boolean;
     name?: string;
     unit?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

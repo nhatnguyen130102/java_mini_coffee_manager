@@ -48,6 +48,7 @@ export function getEmployeeNotificationColumns({
         }),
         columnHelper.accessor("notification", {
             header: "Thông báo",
+            enableSorting: false,
             cell: ({ getValue }) => {
                 const ref = getValue();
                 return ref?.name || ref?.code || (ref?.id ? `#${ref.id}` : "--");
@@ -56,6 +57,7 @@ export function getEmployeeNotificationColumns({
         }),
         columnHelper.accessor("employee", {
             header: "Nhân viên",
+            enableSorting: false,
             cell: ({ getValue }) => {
                 const ref = getValue();
                 return ref?.name || ref?.code || (ref?.id ? `#${ref.id}` : "--");

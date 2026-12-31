@@ -36,4 +36,6 @@ export interface EmployeeNotificationQueryParams {
     code?: string;
     active?: boolean;
     isRead?: boolean;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

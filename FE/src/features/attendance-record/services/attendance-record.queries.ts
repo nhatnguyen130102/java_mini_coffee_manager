@@ -11,7 +11,9 @@ export const attendanceRecordKeys = {
     detail: (id: number) => [...attendanceRecordKeys.details(), id] as const,
 };
 
-export function useAttendanceRecords(params: AttendanceRecordQueryParams) {
+const DEFAULT_ATTENDANCE_RECORD_QUERY: AttendanceRecordQueryParams = { page: 1, pageSize: 100 };
+
+export function useAttendanceRecords(params: AttendanceRecordQueryParams = DEFAULT_ATTENDANCE_RECORD_QUERY) {
     return useQuery({
         queryKey: attendanceRecordKeys.list(params),
         queryFn: () => attendanceRecordApi.getAll(params),

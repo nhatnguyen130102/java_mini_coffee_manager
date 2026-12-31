@@ -1,28 +1,35 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateProduct,
     useUpdateProduct,
 } from "../services/product.mutations";
+
 import {
     productSchema,
     type ProductFormValues,
 } from "../services/product.schema";
+
 import type { Product } from "../types";
+import { useUnitDetail, useUnits } from "@/features/unit";
+import { useCategories, useCategoryDetail } from "@/features/category";
 
 interface ProductFormDialogProps {
     open: boolean;
@@ -38,8 +45,10 @@ export function ProductFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: category
 
+
     const createMutation = useCreateProduct();
     const updateMutation = useUpdateProduct();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -49,11 +58,12 @@ export function ProductFormDialog({
             name: "",
             price: 0,
             costPrice: 0,
-            unit: "",
             imageUrl: "",
             description: "",
             isAvailable: false,
             active: true,
+            unitId: 0,
+            categoryId: 0,
         },
     });
 
@@ -69,27 +79,94 @@ export function ProductFormDialog({
     const watch_isAvailable = useWatch({ control, name: "isAvailable", defaultValue: false });
     const isActive = useWatch({ control, name: "active", defaultValue: true });
 
-    useEffect(() => {
-        if (!open) {
-            resetCreateMutation();
-            resetUpdateMutation();
-            return;
+    const {
+        data: categoriesData,
+        isLoading: isCategoriesLoading,
+        isFetching: isCategoriesFetching,
+        isError: isCategoriesError,
+        error: categoriesError,
+        status: categoriesStatus,
+        fetchStatus: categoriesFetchStatus,
+        refetch: refetchCategories,
+    } = useCategories();
+
+    console.log("CATEGORIES DEBUG:", {
+        categoriesData,
+        isCategoriesLoading,
+        isCategoriesFetching,
+        isCategoriesError,
+        categoriesError,
+        categoriesStatus,
+        categoriesFetchStatus,
+    });
+    const {
+        data: unitsData,
+        isLoading: isUnitsLoading,
+        isFetching: isUnitsFetching,
+        isError: isUnitsError,
+        error: unitsError,
+        status: unitsStatus,
+        fetchStatus: unitsFetchStatus,
+        refetch: refetchUnits,
+    } = useUnits();
+    console.log("UNITS DEBUG:", {
+        unitsData,
+        isUnitsLoading,
+        isUnitsFetching,
+        isUnitsError,
+        unitsError,
+        unitsStatus,
+        unitsFetchStatus,
+    });
+    const units = Array.isArray(unitsData)
+        ? unitsData
+        : unitsData?.items ?? [];
+    
+    const categories = Array.isArray(categoriesData)
+        ? categoriesData
+        : categoriesData?.items ?? [];
+
+    const { data: unitDetail, isLoading: isUnitDetailLoading } = useUnitDetail(
+        open && item ? item?.unit?.id : null
+    );
+
+    const { data: categoryDetail, isLoading: isCategoryDetailLoading } = useCategoryDetail(
+        open && item ? item?.category?.id : null
+    );
+
+    const matchedUnitId = useMemo(() => {
+        if (unitDetail?.id) return unitDetail.id;
+        if (item?.unit?.name) {
+            const matched = units.find((r) => r.name === item?.unit?.name);
+            return matched?.id ?? 0;
         }
+        return 0;
+    }, [unitDetail, item, units]);
 
-        reset({
-            name: item?.name ?? "",
-            price: item?.price ?? 0,
-            costPrice: item?.costPrice ?? 0,
-            unit: item?.unit ?? "",
-            imageUrl: item?.imageUrl ?? "",
-            description: item?.description ?? "",
-            isAvailable: Boolean(item?.isAvailable),
-            active: item?.active ?? true,
-        });
-    }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
+    const availableUnits = units.filter(
+        (unit) => unit.active || unit.id === matchedUnitId
+    );
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const matchedCategoryId = useMemo(() => {
+        if (categoryDetail?.id) return categoryDetail.id;
+        if (item?.category?.name) {
+            const matched = categories.find((r) => r.name === item?.category?.name);
+            return matched?.id ?? 0;
+        }
+        return 0;
+    }, [unitDetail, item, units]);
+
+    const availableCategories = categories.filter(
+        (category) => category.active || category.id === matchedCategoryId
+    );
+
+
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+    const isInitializing = isEdit && isUnitDetailLoading && isCategoryDetailLoading;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: ProductFormValues) {
         try {
@@ -98,16 +175,42 @@ export function ProductFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật sản phẩm thành công");
+
+                toast.success(
+                    "Cập nhật sản phẩm thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm sản phẩm thành công");
+
+                toast.success(
+                    "Thêm sản phẩm thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
         }
     }
+
+    useEffect(() => {
+        if (!open) {
+            resetCreateMutation();
+            resetUpdateMutation();
+            return;
+        }
+        reset({
+            name: item?.name ?? "",
+            price: item?.price ?? 0,
+            costPrice: item?.costPrice ?? 0,
+            imageUrl: item?.imageUrl ?? "",
+            description: item?.description ?? "",
+            isAvailable: Boolean(item?.isAvailable),
+            active: item?.active ?? true,
+            categoryId: isEdit ? matchedCategoryId : 0,
+            unitId: isEdit ? matchedUnitId : 0,
+        });
+    }, [open, item, isEdit, matchedUnitId, matchedCategoryId, reset, resetCreateMutation, resetUpdateMutation]);
 
     return (
         <Dialog
@@ -119,7 +222,9 @@ export function ProductFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật sản phẩm" : "Thêm sản phẩm"}
+                        {isEdit
+                            ? "Cập nhật sản phẩm"
+                            : "Thêm sản phẩm"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -128,118 +233,135 @@ export function ProductFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="product-name">Tên</Label>
-                        <Input
-                            id="product-name"
-                            placeholder="Nhập tên"
-                            disabled={isPending}
-                            {...register("name")}
-                        />
-                        {errors.name && (
-                            <p className="text-xs text-destructive">
-                                {errors.name.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="product-price">Giá bán</Label>
-                        <Input
-                            id="product-price"
-                            type="number"
-                            disabled={isPending}
-                            {...register("price", { valueAsNumber: true })}
-                        />
-                        {errors.price && (
-                            <p className="text-xs text-destructive">
-                                {errors.price.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="product-costPrice">Giá vốn</Label>
-                        <Input
-                            id="product-costPrice"
-                            type="number"
-                            disabled={isPending}
-                            {...register("costPrice", { valueAsNumber: true })}
-                        />
-                        {errors.costPrice && (
-                            <p className="text-xs text-destructive">
-                                {errors.costPrice.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="product-unit">Đơn vị</Label>
-                        <Input
-                            id="product-unit"
-                            placeholder="Nhập đơn vị"
-                            disabled={isPending}
-                            {...register("unit")}
-                        />
-                        {errors.unit && (
-                            <p className="text-xs text-destructive">
-                                {errors.unit.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="product-imageUrl">Hình ảnh</Label>
-                        <Input
-                            id="product-imageUrl"
-                            placeholder="Nhập hình ảnh"
-                            disabled={isPending}
-                            {...register("imageUrl")}
-                        />
-                        {errors.imageUrl && (
-                            <p className="text-xs text-destructive">
-                                {errors.imageUrl.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="product-description">Mô tả</Label>
-                        <Input
-                            id="product-description"
-                            placeholder="Nhập mô tả"
-                            disabled={isPending}
-                            {...register("description")}
-                        />
-                        {errors.description && (
-                            <p className="text-xs text-destructive">
-                                {errors.description.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="product-isAvailable"
-                            checked={watch_isAvailable}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("isAvailable", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="product-isAvailable">Còn bán</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="product-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="product-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="product-name"
+                        name="name"
+                        label="Tên"
+                        type="text"
+                        placeholder="Nhập tên"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+
+                    {/* unit */}
+                    <FormSelect
+                        name="unitId"
+                        label="Đơn vị tính"
+                        required
+                        valueAsNumber
+                        placeholder="Chọn đơn vị tính"
+                        options={availableUnits.map((unit) => ({
+                            label: unit.name,
+                            value: unit.id,
+                        }))}
+                        loading={isUnitsLoading}
+                        fetchError={
+                            isUnitsError
+                                ? "Không thể tải danh sách đơn vị."
+                                : undefined
+                        }
+                        onRetry={() => refetchUnits()}
+                        disabled={isPending || isInitializing}
+                        register={register}
+                        errors={errors}
+                    />
+
+                    {/* categories */}
+                    <FormSelect
+                        name="categoryId"
+                        label="Đơn vị tính"
+                        required
+                        valueAsNumber
+                        placeholder="Chọn danh mục"
+                        options={availableCategories.map((category) => ({
+                            label: category.name,
+                            value: category.id,
+                        }))}
+                        loading={isCategoriesLoading}
+                        fetchError={
+                            isCategoriesError
+                                ? "Không thể tải danh sách danh mục."
+                                : undefined
+                        }
+                        onRetry={() => refetchCategories()}
+                        disabled={isPending || isInitializing}
+                        register={register}
+                        errors={errors}
+                    />
+
+                    <FormInput
+                        id="product-price"
+                        name="price"
+                        label="Giá bán"
+                        isCurrency={true}
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        control={control}
+                        errors={errors}
+                    />
+                    <FormInput
+                        id="product-costPrice"
+                        name="costPrice"
+                        label="Giá vốn"
+                        isCurrency={true}
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        control={control}
+                        errors={errors}
+                    />
+                    <FormInput
+                        id="product-imageUrl"
+                        name="imageUrl"
+                        label="Hình ảnh"
+                        type="text"
+                        placeholder="Nhập hình ảnh"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="product-description"
+                        name="description"
+                        label="Mô tả"
+                        type="text"
+                        placeholder="Nhập mô tả"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="isAvailable"
+                        label="Còn bán"
+                        checked={watch_isAvailable}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("isAvailable", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -261,10 +383,15 @@ export function ProductFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

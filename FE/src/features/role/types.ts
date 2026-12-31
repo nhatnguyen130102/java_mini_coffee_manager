@@ -8,6 +8,7 @@ export interface Role {
     createdBy?: string | null;
     updatedAt?: string | null;
     updatedBy?: string | null;
+    permissions?: PermissionMap;
 }
 
 export interface RolePayload {
@@ -28,3 +29,40 @@ export interface RoleQueryParams {
     name?: string;
     description?: string;
 }
+
+export const ACTIONS = [
+    "view",
+    "create",
+    "update",
+    "delete",
+] as const;
+
+export type PermissionAction = (typeof ACTIONS)[number];
+
+export type PermissionMap = Record<
+    string,
+    Partial<Record<PermissionAction | "*", boolean>>
+>;
+
+export interface SidebarItem {
+    code: string;
+    name: string;
+    path?: string;
+    children?: SidebarItem[];
+}
+
+export interface FunctionMapping {
+    sidebarCode: string;
+    action: PermissionAction;
+    functionIds: number[];
+}
+
+export const ACTION_LABELS: Record<
+    PermissionAction,
+    string
+> = {
+    view: "Xem",
+    create: "Thêm",
+    update: "Sửa",
+    delete: "Xóa",
+};

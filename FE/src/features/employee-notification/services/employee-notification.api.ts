@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/employee-notifications";
+const DEFAULT_EMPLOYEE_NOTIFICATION_QUERY: EmployeeNotificationQueryParams = { page: 1, pageSize: 100 };
 
 export const employeeNotificationApi = {
-    getAll: (params: EmployeeNotificationQueryParams): Promise<PageResult<EmployeeNotification>> =>
+    getAll: (params: EmployeeNotificationQueryParams = DEFAULT_EMPLOYEE_NOTIFICATION_QUERY): Promise<PageResult<EmployeeNotification>> =>
         http.page<EmployeeNotification>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

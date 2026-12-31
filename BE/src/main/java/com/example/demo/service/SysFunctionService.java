@@ -1,100 +1,52 @@
 package com.example.demo.service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
-import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
+import org.springframework.transaction.annotation.Transactional;
 import com.example.demo.common.constants.CodeType;
 import com.example.demo.common.generator.CodeGenerator;
 import com.example.demo.entity.SysFunction;
+import com.example.demo.mapper.SysFunctionMapper;
 import com.example.demo.repository.SysFunctionRepository;
 import com.example.demo.service.iService.ISysFunctionService;
-import com.example.demo.viewModel.sysFunctionVM.SysFunctionFilter;
-
-import jakarta.transaction.Transactional;
+import com.example.demo.viewModel.sysFunctionVM.SysFunctionFilterVM;
+import com.example.demo.viewModel.sysFunctionVM.SysFunctionCreateVM;
+import com.example.demo.viewModel.sysFunctionVM.SysFunctionUpdateVM;
+import com.example.demo.viewModel.sysFunctionVM.SysFunctionResponseVM;
 
 @Service
-public class SysFunctionService extends BaseService<SysFunction, SysFunctionFilter, SysFunctionRepository>
+public class SysFunctionService extends BaseService<
+        SysFunction, SysFunctionFilterVM, SysFunctionRepository,
+        SysFunctionCreateVM, SysFunctionUpdateVM, SysFunctionResponseVM>
         implements ISysFunctionService {
-    private final RequestMappingHandlerMapping handlerMapping;
 
-    public SysFunctionService(SysFunctionRepository repository, CodeGenerator codeGenerator,
-            RequestMappingHandlerMapping handlerMapping) {
+    private final SysFunctionMapper mapper;
+
+    public SysFunctionService(SysFunctionRepository repository,
+            CodeGenerator codeGenerator, SysFunctionMapper mapper) {
         super(repository, codeGenerator);
-        this.handlerMapping = handlerMapping;
+        this.mapper = mapper;
     }
 
-    @Transactional
-    public int syncFunctions() {
+    @Override
+    protected SysFunction toEntity(SysFunctionCreateVM dto) {
+        SysFunction entity = mapper.toEntity(dto);
 
-        Map<RequestMappingInfo, HandlerMethod> mappings = handlerMapping.getHandlerMethods();
+        return entity;
+    }
 
-        List<SysFunction> functions = new ArrayList<>();
+    @Override
+    protected void updateEntity(SysFunction existing, SysFunctionUpdateVM dto) {
+        mapper.updateEntity(dto, existing);
 
-        for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : mappings.entrySet()) {
+    }
 
-            RequestMappingInfo mappingInfo = entry.getKey();
-            HandlerMethod handlerMethod = entry.getValue();
-
-            // Chỉ lấy REST Controller
-            Class<?> controllerClass = handlerMethod.getBeanType();
-
-            if (!controllerClass.isAnnotationPresent(RestController.class)) {
-                continue;
-            }
-
-            String controllerName = controllerClass.getSimpleName();
-
-            String methodName = handlerMethod.getMethod().getName();
-
-            String module = controllerName
-                    .replace("Controller", "")
-                    .toUpperCase();
-
-            Set<String> paths = mappingInfo.getPatternValues();
-
-            Set<org.springframework.web.bind.annotation.RequestMethod> methods = mappingInfo.getMethodsCondition()
-                    .getMethods();
-
-            for (String path : paths) {
-
-                for (org.springframework.web.bind.annotation.RequestMethod method : methods) {
-
-                    String httpMethod = method.name();
-
-                    SysFunction function = repository
-                            .findByApiPathAndHttpMethod(path, httpMethod)
-                            .orElseGet(SysFunction::new);
-
-                    function.setApiPath(path);
-                    function.setHttpMethod(httpMethod);
-
-                    function.setName(methodName);
-                    function.setControllerName(controllerName);
-                    function.setMethodName(methodName);
-                    function.setModule(module);
-
-                    if (function.getId() == null) {
-                        function.setCode(codeGenerator.generate(getCodeType()));
-                        function.setPublicApi(false);
-                    }
-
-                    functions.add(function);
-                }
-            }
-        }
-
-        repository.saveAll(functions);
-
-        return functions.size();
+    @Override
+    protected SysFunctionResponseVM toResponse(SysFunction entity) {
+        return mapper.toResponse(entity);
     }
 
     @Override
@@ -103,11 +55,9 @@ public class SysFunctionService extends BaseService<SysFunction, SysFunctionFilt
     }
 
     @Override
-    protected Specification<SysFunction> buildCustomSpec(SysFunctionFilter filter) {
+    protected Specification<SysFunction> buildCustomSpec(SysFunctionFilterVM filter) {
         Specification<SysFunction> spec = (root, query, cb) -> cb.conjunction();
-        if (filter == null) {
-            return spec;
-        }
+        if (filter == null) return spec;
 
         if (filter.getName() != null && !filter.getName().isBlank()) {
             String like = "%" + filter.getName().trim().toLowerCase() + "%";
@@ -140,10 +90,31 @@ public class SysFunctionService extends BaseService<SysFunction, SysFunctionFilt
         }
 
         if (filter.getPublicApi() != null) {
-            spec = spec.and((root, query, cb) -> cb.equal(
-                    root.get("publicApi"), filter.getPublicApi()));
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("publicApi"), filter.getPublicApi()));
         }
 
+        if (filter.getControllerName() != null && !filter.getControllerName().isBlank()) {
+            String like = "%" + filter.getControllerName().trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.like(cb.lower(root.get("controllerName")), like));
+        }
+
+        if (filter.getMethodName() != null && !filter.getMethodName().isBlank()) {
+            String like = "%" + filter.getMethodName().trim().toLowerCase() + "%";
+            spec = spec.and((root, query, cb) -> cb.like(cb.lower(root.get("methodName")), like));
+        }
         return spec;
     }
+
+    @Override
+    protected void beforeCreate(SysFunction entity) {
+        super.beforeCreate(entity);
+
+    }
+
+    @Override
+    protected void beforeUpdate(SysFunction existing, SysFunctionUpdateVM dto) {
+
+    }
+
+
 }

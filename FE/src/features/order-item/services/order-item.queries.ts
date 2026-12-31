@@ -11,7 +11,9 @@ export const orderItemKeys = {
     detail: (id: number) => [...orderItemKeys.details(), id] as const,
 };
 
-export function useOrderItems(params: OrderItemQueryParams) {
+const DEFAULT_ORDER_ITEM_QUERY: OrderItemQueryParams = { page: 1, pageSize: 100 };
+
+export function useOrderItems(params: OrderItemQueryParams = DEFAULT_ORDER_ITEM_QUERY) {
     return useQuery({
         queryKey: orderItemKeys.list(params),
         queryFn: () => orderItemApi.getAll(params),

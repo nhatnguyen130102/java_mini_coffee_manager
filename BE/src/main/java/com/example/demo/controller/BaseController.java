@@ -1,3 +1,4 @@
+
 package com.example.demo.controller;
 
 import java.util.List;
@@ -15,17 +16,12 @@ import com.example.demo.repository.BaseRepository;
 import com.example.demo.service.BaseService;
 import com.example.demo.viewModel.BaseFilterVM;
 
-
-public abstract class BaseController<T extends BaseEntity, F extends BaseFilterVM, R extends BaseRepository<T>, S extends BaseService<T, F, R>> {
+public abstract class BaseController<T extends BaseEntity, F extends BaseFilterVM, R extends BaseRepository<T>, C, U, RES, S extends BaseService<T, F, R, C, U, RES>> {
 
     protected static final Set<String> DEFAULT_SORT_FIELDS = Set.of(
-            "id",
-            "code",
-            "active",
-            "createdAt",
-            "createdBy",
-            "updatedAt",
-            "updatedBy");
+            "id", "code", "active",
+            "createdAt", "createdBy",
+            "updatedAt", "updatedBy");
 
     protected final S service;
 
@@ -37,10 +33,6 @@ public abstract class BaseController<T extends BaseEntity, F extends BaseFilterV
         return DEFAULT_SORT_FIELDS;
     }
 
-    protected Pageable toPageable(int page, int pageSize) {
-        return PaginationUtils.createPageable(page, pageSize);
-    }
-
     protected Pageable toPageable(int page, int pageSize, F filter) {
         return PaginationUtils.createPageable(
                 page,
@@ -50,42 +42,51 @@ public abstract class BaseController<T extends BaseEntity, F extends BaseFilterV
                 getAllowedSortFields());
     }
 
-    protected ResponseEntity<ApiResponse<List<T>>> doGetAll(int page, int pageSize, F filter) {
-        Page<T> result = service.findAll(toPageable(page, pageSize, filter), filter);
-        return ResponseEntity.ok(ApiResponse.page("Lấy danh sách thành công", result));
+    protected ResponseEntity<ApiResponse<List<RES>>> doGetAll(
+            int page, int pageSize, F filter) {
+
+        Page<RES> result = service.findAll(
+                toPageable(page, pageSize, filter), filter);
+
+        return ResponseEntity.ok(
+                ApiResponse.page("Lấy danh sách thành công", result));
     }
 
-    protected ResponseEntity<ApiResponse<List<T>>> doGetAllList(F filter) {
-        List<T> result = service.findAllList(filter);
-        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách thành công", result));
+    protected ResponseEntity<ApiResponse<List<RES>>> doGetAllList(F filter) {
+        List<RES> result = service.findAllList(filter);
+
+        return ResponseEntity.ok(
+                ApiResponse.success("Lấy danh sách thành công", result));
     }
 
-    protected ResponseEntity<ApiResponse<T>> doGetById(Long id) {
-        return ResponseEntity.ok(ApiResponse.success("Lấy chi tiết thành công", service.findById(id)));
+    protected ResponseEntity<ApiResponse<RES>> doGetById(Long id) {
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        "Lấy chi tiết thành công",
+                        service.findById(id)));
     }
 
-    protected ResponseEntity<ApiResponse<T>> doCreate(T body) {
-        T created = service.create(body);
+    protected ResponseEntity<ApiResponse<RES>> doCreate(C body) {
+        RES created = service.create(body);
+
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Tạo mới thành công", created));
     }
 
-    protected ResponseEntity<ApiResponse<T>> doUpdate(Long id, T body) {
-        T updated = service.update(id, body);
-        return ResponseEntity.ok(ApiResponse.success("Cập nhật thành công", updated));
+    protected ResponseEntity<ApiResponse<RES>> doUpdate(Long id, U body) {
+        RES updated = service.update(id, body);
+
+        return ResponseEntity.ok(
+                ApiResponse.success("Cập nhật thành công", updated));
     }
 
-    protected ResponseEntity<ApiResponse<Void>> doDelete(Long id, boolean soft) {
-        if (soft) {
-            service.softDelete(id);
-        } else {
-            service.hardDelete(id);
-        }
-        return ResponseEntity.ok(ApiResponse.success("Xóa thành công", null));
-    }
+    protected ResponseEntity<ApiResponse<Void>> doDelete(
+            Long id,
+            boolean soft) {
 
-    /** Dùng cho controller có DTO/Response riêng (như UserController) */
-    protected <RES> ResponseEntity<ApiResponse<List<RES>>> toPageResponse(String message, Page<RES> page) {
-        return ResponseEntity.ok(ApiResponse.page(message, page));
+        service.delete(id, soft);
+
+        return ResponseEntity.ok(
+                ApiResponse.success("Xoá thành công",null));
     }
 }

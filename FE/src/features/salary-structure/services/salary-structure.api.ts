@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/salary-structures";
+const DEFAULT_SALARY_STRUCTURE_QUERY: SalaryStructureQueryParams = { page: 1, pageSize: 100 };
 
 export const salaryStructureApi = {
-    getAll: (params: SalaryStructureQueryParams): Promise<PageResult<SalaryStructure>> =>
+    getAll: (params: SalaryStructureQueryParams = DEFAULT_SALARY_STRUCTURE_QUERY): Promise<PageResult<SalaryStructure>> =>
         http.page<SalaryStructure>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

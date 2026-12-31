@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/positions";
+const DEFAULT_POSITION_QUERY: PositionQueryParams = { page: 1, pageSize: 100 };
 
 export const positionApi = {
-    getAll: (params: PositionQueryParams): Promise<PageResult<Position>> =>
+    getAll: (params: PositionQueryParams = DEFAULT_POSITION_QUERY): Promise<PageResult<Position>> =>
         http.page<Position>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

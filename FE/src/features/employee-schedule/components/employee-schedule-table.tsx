@@ -1,6 +1,7 @@
 import { useMemo } from "react";
+import type { SortingState } from "@tanstack/react-table";
 
-import { DataTable } from "@/components/ui/data-table";
+import { DataTable, type SortParam } from "@/components/ui/data-table";
 import type { PaginationMeta } from "@/types/api.types";
 import { getEmployeeScheduleColumns } from "../configs/columns";
 import type { EmployeeSchedule } from "../types";
@@ -10,11 +11,15 @@ interface EmployeeScheduleTableProps {
     pagination: PaginationMeta;
     isLoading?: boolean;
     isFetching?: boolean;
+    sorting?: SortingState;
+    onSortingChange?: (sorting: SortingState) => void;
+    onSortChange?: (sort: SortParam | null) => void;
     onPageChange: (page: number) => void;
     onPageSizeChange: (pageSize: number) => void;
     onDetail: (item: EmployeeSchedule) => void;
     onEdit: (item: EmployeeSchedule) => void;
     onDelete: (item: EmployeeSchedule) => void;
+    className?: string;
 }
 
 export function EmployeeScheduleTable({
@@ -22,11 +27,15 @@ export function EmployeeScheduleTable({
     pagination,
     isLoading = false,
     isFetching = false,
+    sorting,
+    onSortingChange,
+    onSortChange,
     onPageChange,
     onPageSizeChange,
     onDetail,
     onEdit,
     onDelete,
+    className,
 }: EmployeeScheduleTableProps) {
     const columns = useMemo(
         () =>
@@ -40,12 +49,16 @@ export function EmployeeScheduleTable({
 
     return (
         <DataTable
+            className={className}
             columns={columns}
             data={items}
             pagination={pagination}
             isLoading={isLoading}
             isFetching={isFetching}
             getRowId={(row) => String(row.id)}
+            sorting={sorting}
+            onSortingChange={onSortingChange}
+            onSortChange={onSortChange}
             onPageChange={onPageChange}
             onPageSizeChange={onPageSizeChange}
             emptyText="Không tìm thấy lịch làm việc phù hợp."

@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateSalaryStructure,
     useUpdateSalaryStructure,
 } from "../services/salary-structure.mutations";
+
 import {
     salaryStructureSchema,
     type SalaryStructureFormValues,
 } from "../services/salary-structure.schema";
+
 import type { SalaryStructure } from "../types";
 
 interface SalaryStructureFormDialogProps {
@@ -38,8 +43,10 @@ export function SalaryStructureFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: employee
 
+
     const createMutation = useCreateSalaryStructure();
     const updateMutation = useUpdateSalaryStructure();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -87,8 +94,11 @@ export function SalaryStructureFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: SalaryStructureFormValues) {
         try {
@@ -97,11 +107,18 @@ export function SalaryStructureFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật cơ cấu lương thành công");
+
+                toast.success(
+                    "Cập nhật cơ cấu lương thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm cơ cấu lương thành công");
+
+                toast.success(
+                    "Thêm cơ cấu lương thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -118,7 +135,9 @@ export function SalaryStructureFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật cơ cấu lương" : "Thêm cơ cấu lương"}
+                        {isEdit
+                            ? "Cập nhật cơ cấu lương"
+                            : "Thêm cơ cấu lương"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -127,118 +146,95 @@ export function SalaryStructureFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="salary-structure-baseSalary">Base Salary</Label>
-                        <Input
-                            id="salary-structure-baseSalary"
-                            type="number"
-                            disabled={isPending}
-                            {...register("baseSalary", { valueAsNumber: true })}
-                        />
-                        {errors.baseSalary && (
-                            <p className="text-xs text-destructive">
-                                {errors.baseSalary.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="salary-structure-hourlyRate">Hourly Rate</Label>
-                        <Input
-                            id="salary-structure-hourlyRate"
-                            type="number"
-                            disabled={isPending}
-                            {...register("hourlyRate", { valueAsNumber: true })}
-                        />
-                        {errors.hourlyRate && (
-                            <p className="text-xs text-destructive">
-                                {errors.hourlyRate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="salary-structure-overtimeRate">Overtime Rate</Label>
-                        <Input
-                            id="salary-structure-overtimeRate"
-                            type="number"
-                            disabled={isPending}
-                            {...register("overtimeRate", { valueAsNumber: true })}
-                        />
-                        {errors.overtimeRate && (
-                            <p className="text-xs text-destructive">
-                                {errors.overtimeRate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="salary-structure-allowance">Allowance</Label>
-                        <Input
-                            id="salary-structure-allowance"
-                            type="number"
-                            disabled={isPending}
-                            {...register("allowance", { valueAsNumber: true })}
-                        />
-                        {errors.allowance && (
-                            <p className="text-xs text-destructive">
-                                {errors.allowance.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="salary-structure-insuranceDeduction">Insurance Deduction</Label>
-                        <Input
-                            id="salary-structure-insuranceDeduction"
-                            type="number"
-                            disabled={isPending}
-                            {...register("insuranceDeduction", { valueAsNumber: true })}
-                        />
-                        {errors.insuranceDeduction && (
-                            <p className="text-xs text-destructive">
-                                {errors.insuranceDeduction.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="salary-structure-effectiveFrom">Effective From</Label>
-                        <Input
-                            id="salary-structure-effectiveFrom"
-                            type="date"
-                            disabled={isPending}
-                            {...register("effectiveFrom")}
-                        />
-                        {errors.effectiveFrom && (
-                            <p className="text-xs text-destructive">
-                                {errors.effectiveFrom.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="salary-structure-effectiveTo">Effective To</Label>
-                        <Input
-                            id="salary-structure-effectiveTo"
-                            type="date"
-                            disabled={isPending}
-                            {...register("effectiveTo")}
-                        />
-                        {errors.effectiveTo && (
-                            <p className="text-xs text-destructive">
-                                {errors.effectiveTo.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="salary-structure-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="salary-structure-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                                id="salary-structure-baseSalary"
+                                name="baseSalary"
+                                label="Base Salary"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="salary-structure-hourlyRate"
+                                name="hourlyRate"
+                                label="Hourly Rate"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="salary-structure-overtimeRate"
+                                name="overtimeRate"
+                                label="Overtime Rate"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="salary-structure-allowance"
+                                name="allowance"
+                                label="Allowance"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="salary-structure-insuranceDeduction"
+                                name="insuranceDeduction"
+                                label="Insurance Deduction"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="salary-structure-effectiveFrom"
+                        name="effectiveFrom"
+                        label="Effective From"
+                        type="date"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="salary-structure-effectiveTo"
+                        name="effectiveTo"
+                        label="Effective To"
+                        type="date"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -260,10 +256,15 @@ export function SalaryStructureFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

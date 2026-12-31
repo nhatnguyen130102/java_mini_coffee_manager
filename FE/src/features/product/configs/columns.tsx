@@ -47,8 +47,18 @@ export function getProductColumns({
             },
             meta: { align: "left" },
         }),
-        columnHelper.accessor("unit", {
+        columnHelper.accessor("unit.name", {
             header: "Đơn vị",
+            cell: ({ getValue }) => {
+                const value = getValue();
+                return value === null || value === undefined || value === ""
+                    ? "--"
+                    : String(value);
+            },
+            meta: { align: "left" },
+        }),
+        columnHelper.accessor("category.name", {
+            header: "Danh mục",
             cell: ({ getValue }) => {
                 const value = getValue();
                 return value === null || value === undefined || value === ""

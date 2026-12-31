@@ -11,7 +11,9 @@ export const positionKeys = {
     detail: (id: number) => [...positionKeys.details(), id] as const,
 };
 
-export function usePositions(params: PositionQueryParams) {
+const DEFAULT_POSITION_QUERY: PositionQueryParams = { page: 1, pageSize: 100 };
+
+export function usePositions(params: PositionQueryParams = DEFAULT_POSITION_QUERY) {
     return useQuery({
         queryKey: positionKeys.list(params),
         queryFn: () => positionApi.getAll(params),

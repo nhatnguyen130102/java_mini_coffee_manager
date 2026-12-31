@@ -34,4 +34,6 @@ export interface NotificationQueryParams {
     title?: string;
     content?: string;
     type?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

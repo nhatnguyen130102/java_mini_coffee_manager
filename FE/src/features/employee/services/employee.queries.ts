@@ -11,7 +11,9 @@ export const employeeKeys = {
     detail: (id: number) => [...employeeKeys.details(), id] as const,
 };
 
-export function useEmployees(params: EmployeeQueryParams) {
+const DEFAULT_EMPLOYEE_QUERY: EmployeeQueryParams = { page: 1, pageSize: 100 };
+
+export function useEmployees(params: EmployeeQueryParams = DEFAULT_EMPLOYEE_QUERY) {
     return useQuery({
         queryKey: employeeKeys.list(params),
         queryFn: () => employeeApi.getAll(params),

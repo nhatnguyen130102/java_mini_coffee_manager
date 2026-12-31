@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/products";
+const DEFAULT_PRODUCT_QUERY: ProductQueryParams = { page: 1, pageSize: 100 };
 
 export const productApi = {
-    getAll: (params: ProductQueryParams): Promise<PageResult<Product>> =>
+    getAll: (params: ProductQueryParams = DEFAULT_PRODUCT_QUERY): Promise<PageResult<Product>> =>
         http.page<Product>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

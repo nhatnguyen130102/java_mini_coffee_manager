@@ -11,7 +11,9 @@ export const employeeRewardKeys = {
     detail: (id: number) => [...employeeRewardKeys.details(), id] as const,
 };
 
-export function useEmployeeRewards(params: EmployeeRewardQueryParams) {
+const DEFAULT_EMPLOYEE_REWARD_QUERY: EmployeeRewardQueryParams = { page: 1, pageSize: 100 };
+
+export function useEmployeeRewards(params: EmployeeRewardQueryParams = DEFAULT_EMPLOYEE_REWARD_QUERY) {
     return useQuery({
         queryKey: employeeRewardKeys.list(params),
         queryFn: () => employeeRewardApi.getAll(params),

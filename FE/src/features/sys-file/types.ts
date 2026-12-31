@@ -44,4 +44,6 @@ export interface SysFileQueryParams {
     mimeType?: string;
     extension?: string;
     description?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

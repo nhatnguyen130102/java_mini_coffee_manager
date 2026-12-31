@@ -43,4 +43,6 @@ export interface SalaryStructureQueryParams {
     pageSize: number;
     code?: string;
     active?: boolean;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

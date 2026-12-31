@@ -30,4 +30,7 @@ export const ROUTES = {
     WORK_SHIFTS: "/work-shifts",
     IDX_SYS_FILE_NAME: "/idx-sys-file-name",
     IDX_SYS_FUNCTION_MODULE: "/idx-sys-function-module",
+    UK_ROLE_FUNCTION_PERMISSION: "/uk-role-function-permission",
+    SIDEBAR_FUNCTION_MAPPINGS: "/sidebar-function-mappings",
+    UNITS: "/units",
 } as const;

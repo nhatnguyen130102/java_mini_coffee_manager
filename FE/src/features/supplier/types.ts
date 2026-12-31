@@ -39,4 +39,6 @@ export interface SupplierQueryParams {
     email?: string;
     address?: string;
     taxCode?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

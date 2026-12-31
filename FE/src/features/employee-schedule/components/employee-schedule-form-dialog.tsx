@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateEmployeeSchedule,
     useUpdateEmployeeSchedule,
 } from "../services/employee-schedule.mutations";
+
 import {
     employeeScheduleSchema,
     type EmployeeScheduleFormValues,
 } from "../services/employee-schedule.schema";
+
 import type { EmployeeSchedule } from "../types";
 
 interface EmployeeScheduleFormDialogProps {
@@ -38,8 +43,10 @@ export function EmployeeScheduleFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: employee, workShift
 
+
     const createMutation = useCreateEmployeeSchedule();
     const updateMutation = useUpdateEmployeeSchedule();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -79,8 +86,11 @@ export function EmployeeScheduleFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: EmployeeScheduleFormValues) {
         try {
@@ -89,11 +99,18 @@ export function EmployeeScheduleFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật lịch làm việc thành công");
+
+                toast.success(
+                    "Cập nhật lịch làm việc thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm lịch làm việc thành công");
+
+                toast.success(
+                    "Thêm lịch làm việc thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -110,7 +127,9 @@ export function EmployeeScheduleFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật lịch làm việc" : "Thêm lịch làm việc"}
+                        {isEdit
+                            ? "Cập nhật lịch làm việc"
+                            : "Thêm lịch làm việc"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -119,62 +138,53 @@ export function EmployeeScheduleFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-schedule-workDate">Work Date</Label>
-                        <Input
-                            id="employee-schedule-workDate"
-                            type="date"
-                            disabled={isPending}
-                            {...register("workDate")}
-                        />
-                        {errors.workDate && (
-                            <p className="text-xs text-destructive">
-                                {errors.workDate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-schedule-status">Trạng thái</Label>
-                        <Input
-                            id="employee-schedule-status"
-                            placeholder="Nhập trạng thái"
-                            disabled={isPending}
-                            {...register("status")}
-                        />
-                        {errors.status && (
-                            <p className="text-xs text-destructive">
-                                {errors.status.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-schedule-note">Ghi chú</Label>
-                        <Input
-                            id="employee-schedule-note"
-                            placeholder="Nhập ghi chú"
-                            disabled={isPending}
-                            {...register("note")}
-                        />
-                        {errors.note && (
-                            <p className="text-xs text-destructive">
-                                {errors.note.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="employee-schedule-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="employee-schedule-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="employee-schedule-workDate"
+                        name="workDate"
+                        label="Work Date"
+                        type="date"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-schedule-status"
+                        name="status"
+                        label="Trạng thái"
+                        type="text"
+                        placeholder="Nhập trạng thái"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-schedule-note"
+                        name="note"
+                        label="Ghi chú"
+                        type="text"
+                        placeholder="Nhập ghi chú"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -196,10 +206,15 @@ export function EmployeeScheduleFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

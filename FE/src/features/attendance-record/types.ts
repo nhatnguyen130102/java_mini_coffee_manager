@@ -49,4 +49,6 @@ export interface AttendanceRecordQueryParams {
     active?: boolean;
     status?: string;
     note?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

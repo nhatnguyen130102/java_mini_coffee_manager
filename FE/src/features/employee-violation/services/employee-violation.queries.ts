@@ -11,7 +11,9 @@ export const employeeViolationKeys = {
     detail: (id: number) => [...employeeViolationKeys.details(), id] as const,
 };
 
-export function useEmployeeViolations(params: EmployeeViolationQueryParams) {
+const DEFAULT_EMPLOYEE_VIOLATION_QUERY: EmployeeViolationQueryParams = { page: 1, pageSize: 100 };
+
+export function useEmployeeViolations(params: EmployeeViolationQueryParams = DEFAULT_EMPLOYEE_VIOLATION_QUERY) {
     return useQuery({
         queryKey: employeeViolationKeys.list(params),
         queryFn: () => employeeViolationApi.getAll(params),

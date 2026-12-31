@@ -14,7 +14,6 @@ import { SysFunctionDeleteDialog } from "../components/sys-function-delete-dialo
 import { SysFunctionDetailDialog } from "../components/sys-function-detail-dialog";
 import { SysFunctionFormDialog } from "../components/sys-function-form-dialog";
 import { SysFunctionTable } from "../components/sys-function-table";
-import { SysFunctionScanAPI } from "../components/sys-function-scan-api";
 import { useIdxSysFunctionModule } from "../services/sys-function.queries";
 import type {
     SysFunction,
@@ -46,8 +45,7 @@ export default function SysFunctionPage() {
     const [searchField, setSearchField] =
         useState<SysFunctionSearchField>("name");
     const [searchText, setSearchText] = useState("");
-    const [activeFilter, setActiveFilter] =
-        useState<SysFunctionActiveFilter>("all");
+    const [activeFilter, setActiveFilter] = useState<SysFunctionActiveFilter>("all");
     const [sorting, setSorting] = useState<SortingState>([]);
 
     const debouncedSearch = useDebounce(searchText, 350);
@@ -176,14 +174,11 @@ export default function SysFunctionPage() {
                         Xem, tìm kiếm, thêm mới, cập nhật và xóa sysfunction.
                     </p>
                 </div>
-                <div className="flex flex-row gap-2">
-                    <SysFunctionScanAPI />
 
-                    <Button type="button" onClick={handleCreate}>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Thêm sysfunction
-                    </Button>
-                </div>
+                <Button type="button" onClick={handleCreate}>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Thêm sysfunction
+                </Button>
             </div>
 
             <DataTableToolbar
@@ -214,6 +209,7 @@ export default function SysFunctionPage() {
                 </div>
             ) : (
                 <SysFunctionTable
+                    className="[&_[data-slot=table-container]]:max-h-[650px]"
                     items={items}
                     pagination={pagination}
                     isLoading={isLoading}

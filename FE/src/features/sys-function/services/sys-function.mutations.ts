@@ -48,18 +48,3 @@ export function useDeleteSysFunction() {
         },
     });
 }
-
-export function useScanMutation() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: () => sysFunctionApi.scanApi(),
-
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({
-                queryKey: sysFunctionKeys.lists(),
-                refetchType: "active",
-            });
-        },
-    });
-}

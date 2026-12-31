@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/employee-schedules";
+const DEFAULT_EMPLOYEE_SCHEDULE_QUERY: EmployeeScheduleQueryParams = { page: 1, pageSize: 100 };
 
 export const employeeScheduleApi = {
-    getAll: (params: EmployeeScheduleQueryParams): Promise<PageResult<EmployeeSchedule>> =>
+    getAll: (params: EmployeeScheduleQueryParams = DEFAULT_EMPLOYEE_SCHEDULE_QUERY): Promise<PageResult<EmployeeSchedule>> =>
         http.page<EmployeeSchedule>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

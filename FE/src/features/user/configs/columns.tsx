@@ -17,9 +17,9 @@ import type { User } from "../types";
 const columnHelper = createColumnHelper<DataTableFeatures, User>();
 
 export interface UserColumnActions {
-    onDetail: (user: User) => void;
-    onEdit: (user: User) => void;
-    onDelete: (user: User) => void;
+    onDetail: (item: User) => void;
+    onEdit: (item: User) => void;
+    onDelete: (item: User) => void;
 }
 
 export function getUserColumns({
@@ -32,44 +32,58 @@ export function getUserColumns({
             header: "ID",
             meta: { align: "left" },
         }),
-
-        columnHelper.accessor("username", {
-            header: "Tên đăng nhập",
-            cell: ({ getValue }) => (
-                <span className="font-medium text-foreground">
-                    {getValue() || "--"}
-                </span>
-            ),
-            meta: { align: "left" },
-        }),
-
-        columnHelper.accessor("fullName", {
-            header: "Họ tên",
+        columnHelper.accessor("code", {
+            header: "Mã",
             cell: ({ getValue }) => getValue() || "--",
             meta: { align: "left" },
         }),
-
-        columnHelper.accessor("email", {
-            header: "Email",
-            cell: ({ getValue }) => getValue() || "--",
-            meta: { align: "left" },
-        }),
-
-        columnHelper.accessor("phoneNumber", {
-            header: "Số điện thoại",
-            cell: ({ getValue }) => getValue() || "--",
-            meta: { align: "left" },
-        }),
-
-        columnHelper.accessor("roleName", {
-            header: "Vai trò",
-            enableSorting: false,
+        columnHelper.accessor("status", {
+            header: "Trạng thái",
             cell: ({ getValue }) => (
                 <Badge variant="outline">{getValue() || "--"}</Badge>
             ),
             meta: { align: "left" },
         }),
-
+        columnHelper.accessor("username", {
+            header: "Tên đăng nhập",
+            cell: ({ getValue }) => {
+                const value = getValue();
+                return value === null || value === undefined || value === ""
+                    ? "--"
+                    : String(value);
+            },
+            meta: { align: "left" },
+        }),
+        columnHelper.accessor("email", {
+            header: "Email",
+            cell: ({ getValue }) => {
+                const value = getValue();
+                return value === null || value === undefined || value === ""
+                    ? "--"
+                    : String(value);
+            },
+            meta: { align: "left" },
+        }),
+        columnHelper.accessor("phoneNumber", {
+            header: "Số điện thoại",
+            cell: ({ getValue }) => {
+                const value = getValue();
+                return value === null || value === undefined || value === ""
+                    ? "--"
+                    : String(value);
+            },
+            meta: { align: "left" },
+        }),
+        columnHelper.accessor("fullName", {
+            header: "Họ tên",
+            cell: ({ getValue }) => {
+                const value = getValue();
+                return value === null || value === undefined || value === ""
+                    ? "--"
+                    : String(value);
+            },
+            meta: { align: "left" },
+        }),
         columnHelper.accessor("active", {
             header: "Trạng thái",
             cell: ({ getValue }) => {
@@ -82,19 +96,17 @@ export function getUserColumns({
             },
             meta: { align: "center" },
         }),
-
         columnHelper.accessor("createdAt", {
             header: "Ngày tạo",
             cell: ({ getValue }) => formatDate(getValue()),
             meta: { align: "left" },
         }),
-
         columnHelper.display({
             id: "actions",
             header: "Thao tác",
             meta: { align: "right" },
             cell: ({ row }) => {
-                const user = row.original;
+                const item = row.original;
 
                 return (
                     <div className="flex justify-end">
@@ -106,7 +118,7 @@ export function getUserColumns({
                                         variant="ghost"
                                         size="icon"
                                         className="h-8 w-8"
-                                        aria-label={`Thao tác cho ${user.username}`}
+                                        aria-label={`Thao tác cho #${item.id}`}
                                     />
                                 }
                             >
@@ -114,12 +126,12 @@ export function getUserColumns({
                             </DropdownMenuTrigger>
 
                             <DropdownMenuContent align="end" className="w-36">
-                                <DropdownMenuItem onClick={() => onDetail(user)}>
+                                <DropdownMenuItem onClick={() => onDetail(item)}>
                                     <Eye className="mr-2 h-4 w-4 text-muted-foreground" />
                                     <span>Chi tiết</span>
                                 </DropdownMenuItem>
 
-                                <DropdownMenuItem onClick={() => onEdit(user)}>
+                                <DropdownMenuItem onClick={() => onEdit(item)}>
                                     <Pencil className="mr-2 h-4 w-4 text-muted-foreground" />
                                     <span>Sửa</span>
                                 </DropdownMenuItem>
@@ -127,7 +139,7 @@ export function getUserColumns({
                                 <DropdownMenuSeparator />
 
                                 <DropdownMenuItem
-                                    onClick={() => onDelete(user)}
+                                    onClick={() => onDelete(item)}
                                     className="text-destructive focus:text-destructive"
                                 >
                                     <Trash2 className="mr-2 h-4 w-4" />

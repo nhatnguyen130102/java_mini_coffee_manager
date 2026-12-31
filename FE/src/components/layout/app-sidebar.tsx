@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sidebar";
 
 import { getVisibleNavigation, type NavigationGroup } from "@/config/navigation";
+import type { UserPermissionMap } from "@/types/api.types";
 
 interface Props {
     group: NavigationGroup;
@@ -35,7 +36,7 @@ function isRouteActive(pathname: string, url: string) {
 }
 
 interface AppSidebarProps {
-    permissions?: string[];
+    permissions?: UserPermissionMap | null;
 }
 
 export function NavigationGroupItem({

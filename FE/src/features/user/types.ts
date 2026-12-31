@@ -1,57 +1,57 @@
-import type { Role } from "@/features/role";
+export interface EntityRef {
+    id: number;
+    code?: string | null;
+    name?: string | null;
+}
 
-/** Khớp với BE UserResponse (trả về từ GET /users/getAll) */
 export interface User {
     id: number;
+    code?: string | null;
+    username: string;
+    password: string;
+    email: string;
+    phoneNumber?: string | null;
+    fullName?: string | null;
+    address?: string | null;
+    dateOfBirth?: string | null;
+    status: string;
+    role?: EntityRef | null;
+    active: boolean;
+    createdAt?: string | null;
+    createdBy?: string | null;
+    updatedAt?: string | null;
+    updatedBy?: string | null;
+    roleId?: number | null;
+    roleName?: string | null;
+}
+
+export interface UserPayload {
     username: string;
     email: string;
     phoneNumber?: string | null;
     fullName?: string | null;
     address?: string | null;
-    active: boolean;
-    createdAt?: string | null;
-    roleName?: string | null;
-    status?: string | null;
-}
-
-/** Khớp với BE User entity (trả về từ GET /users/{id}) */
-export interface UserDetail extends User {
-    code?: string | null;
     dateOfBirth?: string | null;
-    role?: Pick<Role, "id" | "name" | "code"> | null;
-    updatedAt?: string | null;
-}
-
-export interface CreateUserPayload {
-    username: string;
-    email: string;
-    fullName: string;
-    password: string;
-    phoneNumber?: string | null;
-    address?: string | null;
-    roleId: number;
-    active: boolean;
-}
-
-export type UpdateUserPayload = Omit<CreateUserPayload, "password"> & {
+    role?: { id: number } | null; // TODO: bổ sung chọn quan hệ
+    active?: boolean;
     password?: string;
-};
+}
 
-export type UserSearchField = "fullName" | "username" | "email" | "phoneNumber";
+export type UserSearchField = "username" | "email" | "phoneNumber" | "fullName" | "address" | "status";
 
 export type UserActiveFilter = "all" | "true" | "false";
 
-/** Khớp với BE UserFilter + BaseFilterVM + pagination params (1-based) */
 export interface UserQueryParams {
     page: number;
     pageSize: number;
+    code?: string;
+    active?: boolean;
     username?: string;
     email?: string;
-    fullName?: string;
     phoneNumber?: string;
-    roleId?: number;
+    fullName?: string;
+    address?: string;
     status?: string;
-    active?: boolean;
     sortBy?: string;
     sortDir?: "asc" | "desc";
 }

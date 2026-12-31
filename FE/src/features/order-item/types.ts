@@ -42,4 +42,6 @@ export interface OrderItemQueryParams {
     code?: string;
     active?: boolean;
     note?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

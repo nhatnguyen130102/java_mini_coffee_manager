@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateSysFile,
     useUpdateSysFile,
 } from "../services/sys-file.mutations";
+
 import {
     sysFileSchema,
     type SysFileFormValues,
 } from "../services/sys-file.schema";
+
 import type { SysFile } from "../types";
 
 interface SysFileFormDialogProps {
@@ -36,8 +41,10 @@ export function SysFileFormDialog({
     item,
 }: SysFileFormDialogProps) {
     const isEdit = Boolean(item);
+
     const createMutation = useCreateSysFile();
     const updateMutation = useUpdateSysFile();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -87,8 +94,11 @@ export function SysFileFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: SysFileFormValues) {
         try {
@@ -97,11 +107,18 @@ export function SysFileFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật sysfile thành công");
+
+                toast.success(
+                    "Cập nhật sysfile thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm sysfile thành công");
+
+                toast.success(
+                    "Thêm sysfile thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -118,7 +135,9 @@ export function SysFileFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật sysfile" : "Thêm sysfile"}
+                        {isEdit
+                            ? "Cập nhật sysfile"
+                            : "Thêm sysfile"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -127,132 +146,112 @@ export function SysFileFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-fileName">File Name</Label>
-                        <Input
-                            id="sys-file-fileName"
-                            placeholder="Nhập file name"
-                            disabled={isPending}
-                            {...register("fileName")}
-                        />
-                        {errors.fileName && (
-                            <p className="text-xs text-destructive">
-                                {errors.fileName.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-storedName">Stored Name</Label>
-                        <Input
-                            id="sys-file-storedName"
-                            placeholder="Nhập stored name"
-                            disabled={isPending}
-                            {...register("storedName")}
-                        />
-                        {errors.storedName && (
-                            <p className="text-xs text-destructive">
-                                {errors.storedName.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-filePath">File Path</Label>
-                        <Input
-                            id="sys-file-filePath"
-                            placeholder="Nhập file path"
-                            disabled={isPending}
-                            {...register("filePath")}
-                        />
-                        {errors.filePath && (
-                            <p className="text-xs text-destructive">
-                                {errors.filePath.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-fileType">File Type</Label>
-                        <Input
-                            id="sys-file-fileType"
-                            placeholder="Nhập file type"
-                            disabled={isPending}
-                            {...register("fileType")}
-                        />
-                        {errors.fileType && (
-                            <p className="text-xs text-destructive">
-                                {errors.fileType.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-mimeType">Mime Type</Label>
-                        <Input
-                            id="sys-file-mimeType"
-                            placeholder="Nhập mime type"
-                            disabled={isPending}
-                            {...register("mimeType")}
-                        />
-                        {errors.mimeType && (
-                            <p className="text-xs text-destructive">
-                                {errors.mimeType.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-fileSize">File Size</Label>
-                        <Input
-                            id="sys-file-fileSize"
-                            type="number"
-                            disabled={isPending}
-                            {...register("fileSize", { valueAsNumber: true })}
-                        />
-                        {errors.fileSize && (
-                            <p className="text-xs text-destructive">
-                                {errors.fileSize.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-extension">Extension</Label>
-                        <Input
-                            id="sys-file-extension"
-                            placeholder="Nhập extension"
-                            disabled={isPending}
-                            {...register("extension")}
-                        />
-                        {errors.extension && (
-                            <p className="text-xs text-destructive">
-                                {errors.extension.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-file-description">Mô tả</Label>
-                        <Input
-                            id="sys-file-description"
-                            placeholder="Nhập mô tả"
-                            disabled={isPending}
-                            {...register("description")}
-                        />
-                        {errors.description && (
-                            <p className="text-xs text-destructive">
-                                {errors.description.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="sys-file-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="sys-file-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="sys-file-fileName"
+                        name="fileName"
+                        label="File Name"
+                        type="text"
+                        placeholder="Nhập file name"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-file-storedName"
+                        name="storedName"
+                        label="Stored Name"
+                        type="text"
+                        placeholder="Nhập stored name"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-file-filePath"
+                        name="filePath"
+                        label="File Path"
+                        type="text"
+                        placeholder="Nhập file path"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-file-fileType"
+                        name="fileType"
+                        label="File Type"
+                        type="text"
+                        placeholder="Nhập file type"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-file-mimeType"
+                        name="mimeType"
+                        label="Mime Type"
+                        type="text"
+                        placeholder="Nhập mime type"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="sys-file-fileSize"
+                                name="fileSize"
+                                label="File Size"
+                                type="number"
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="sys-file-extension"
+                        name="extension"
+                        label="Extension"
+                        type="text"
+                        placeholder="Nhập extension"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-file-description"
+                        name="description"
+                        label="Mô tả"
+                        type="text"
+                        placeholder="Nhập mô tả"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -274,10 +273,15 @@ export function SysFileFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { RoleQueryParams } from "../types";
 import { roleApi } from "./role.api";
 
@@ -11,12 +11,13 @@ export const roleKeys = {
     detail: (id: number) => [...roleKeys.details(), id] as const,
 };
 
-export function useRoles(params?: RoleQueryParams) {
+const DEFAULT_ROLE_QUERY: RoleQueryParams = { page: 1, pageSize: 100 };
+
+export function useRoles(params: RoleQueryParams = DEFAULT_ROLE_QUERY) {
     return useQuery({
         queryKey: roleKeys.list(params),
         queryFn: () => roleApi.getAll(params),
-        placeholderData: keepPreviousData,
-        staleTime: 60 * 1000,
+        placeholderData: (previousData) => previousData,
     });
 }
 

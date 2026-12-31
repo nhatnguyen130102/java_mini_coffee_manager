@@ -11,7 +11,9 @@ export const productRecipeKeys = {
     detail: (id: number) => [...productRecipeKeys.details(), id] as const,
 };
 
-export function useProductRecipes(params: ProductRecipeQueryParams) {
+const DEFAULT_PRODUCT_RECIPE_QUERY: ProductRecipeQueryParams = { page: 1, pageSize: 100 };
+
+export function useProductRecipes(params: ProductRecipeQueryParams = DEFAULT_PRODUCT_RECIPE_QUERY) {
     return useQuery({
         queryKey: productRecipeKeys.list(params),
         queryFn: () => productRecipeApi.getAll(params),

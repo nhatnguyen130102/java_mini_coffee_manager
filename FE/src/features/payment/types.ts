@@ -42,4 +42,6 @@ export interface PaymentQueryParams {
     paymentMethod?: string;
     transactionRef?: string;
     status?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

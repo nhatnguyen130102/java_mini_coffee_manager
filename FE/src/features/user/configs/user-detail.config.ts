@@ -1,22 +1,16 @@
-import type {
-    EntityDetailConfig,
-} from "@/components/shared/entity-detail/entity-detail.types";
+import type { EntityDetailConfig } from "@/components/shared/entity-detail/entity-detail.types";
+import type { User } from "../types";
 
-import type { UserDetail } from "../types";
-
-export const userDetailConfig: EntityDetailConfig<UserDetail> = {
+export const userDetailConfig: EntityDetailConfig<User> = {
     title: "Chi tiết người dùng",
-
-    description: "Thông tin tài khoản trong hệ thống.",
-
+    description: "Thông tin chi tiết bản ghi trong hệ thống.",
     sections: [
         {
-            title: "Thông tin cá nhân",
-
+            title: "Thông tin chính",
             fields: [
                 {
-                    key: "fullName",
-                    label: "Họ tên",
+                    key: "username",
+                    label: "Tên đăng nhập",
                 },
                 {
                     key: "email",
@@ -27,15 +21,32 @@ export const userDetailConfig: EntityDetailConfig<UserDetail> = {
                     label: "Số điện thoại",
                 },
                 {
+                    key: "fullName",
+                    label: "Họ tên",
+                },
+                {
                     key: "address",
                     label: "Địa chỉ",
                 },
+                {
+                    key: "dateOfBirth",
+                    label: "Ngày sinh",
+                    type: "date",
+                },
+                {
+                    key: "status",
+                    label: "Trạng thái",
+                },
+                {
+                    key: "role",
+                    path: "role.name",
+                    label: "Vai trò",
+                    type: "badge",
+                },
             ],
         },
-
         {
-            title: "Thông tin tài khoản",
-
+            title: "Thông tin hệ thống",
             fields: [
                 {
                     key: "id",
@@ -44,17 +55,7 @@ export const userDetailConfig: EntityDetailConfig<UserDetail> = {
                 },
                 {
                     key: "code",
-                    label: "Mã người dùng",
-                },
-                {
-                    key: "username",
-                    label: "Tên đăng nhập",
-                },
-                {
-                    key: "role",
-                    path: "role.name",
-                    label: "Vai trò",
-                    type: "badge",
+                    label: "Mã",
                 },
                 {
                     key: "active",
@@ -64,6 +65,11 @@ export const userDetailConfig: EntityDetailConfig<UserDetail> = {
                 {
                     key: "createdAt",
                     label: "Ngày tạo",
+                    type: "datetime",
+                },
+                {
+                    key: "updatedAt",
+                    label: "Ngày cập nhật",
                     type: "datetime",
                 },
             ],

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import type { SortingState } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export default function SysFilePage() {
         useState<SysFileSearchField>("fileName");
     const [searchText, setSearchText] = useState("");
     const [activeFilter, setActiveFilter] = useState<SysFileActiveFilter>("all");
+    const [sorting, setSorting] = useState<SortingState>([]);
 
     const debouncedSearch = useDebounce(searchText, 350);
 
@@ -69,8 +71,14 @@ export default function SysFilePage() {
             params.active = activeFilter === "true";
         }
 
+        const primarySort = sorting[0];
+        if (primarySort) {
+            params.sortBy = primarySort.id;
+            params.sortDir = primarySort.desc ? "desc" : "asc";
+        }
+
         return params;
-    }, [page, pageSize, searchField, debouncedSearch, activeFilter]);
+    }, [page, pageSize, searchField, debouncedSearch, activeFilter, sorting]);
 
     const { data, isLoading, isFetching, isError, error, refetch } =
         useIdxSysFileName(queryParams);
@@ -97,10 +105,16 @@ export default function SysFilePage() {
         setPage(1);
     }, []);
 
+    const handleSortingChange = useCallback((nextSorting: SortingState) => {
+        setSorting(nextSorting);
+        setPage(1);
+    }, []);
+
     const handleResetFilters = useCallback(() => {
         setSearchField("fileName");
         setSearchText("");
         setActiveFilter("all");
+        setSorting([]);
         setPage(1);
     }, []);
 
@@ -196,10 +210,13 @@ export default function SysFilePage() {
                 </div>
             ) : (
                 <SysFileTable
+                    className="[&_[data-slot=table-container]]:max-h-[650px]"
                     items={items}
                     pagination={pagination}
                     isLoading={isLoading}
                     isFetching={isFetching}
+                    sorting={sorting}
+                    onSortingChange={handleSortingChange}
                     onPageChange={handlePageChange}
                     onPageSizeChange={handlePageSizeChange}
                     onDetail={handleDetail}

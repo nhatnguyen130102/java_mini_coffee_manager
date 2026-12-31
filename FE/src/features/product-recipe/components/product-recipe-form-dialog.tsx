@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateProductRecipe,
     useUpdateProductRecipe,
 } from "../services/product-recipe.mutations";
+
 import {
     productRecipeSchema,
     type ProductRecipeFormValues,
 } from "../services/product-recipe.schema";
+
 import type { ProductRecipe } from "../types";
 
 interface ProductRecipeFormDialogProps {
@@ -38,8 +43,10 @@ export function ProductRecipeFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: product, ingredient
 
+
     const createMutation = useCreateProductRecipe();
     const updateMutation = useUpdateProductRecipe();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -77,8 +84,11 @@ export function ProductRecipeFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: ProductRecipeFormValues) {
         try {
@@ -87,11 +97,18 @@ export function ProductRecipeFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật công thức pha chế thành công");
+
+                toast.success(
+                    "Cập nhật công thức pha chế thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm công thức pha chế thành công");
+
+                toast.success(
+                    "Thêm công thức pha chế thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -108,7 +125,9 @@ export function ProductRecipeFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật công thức pha chế" : "Thêm công thức pha chế"}
+                        {isEdit
+                            ? "Cập nhật công thức pha chế"
+                            : "Thêm công thức pha chế"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -117,48 +136,41 @@ export function ProductRecipeFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="product-recipe-quantityRequired">Quantity Required</Label>
-                        <Input
-                            id="product-recipe-quantityRequired"
-                            type="number"
-                            disabled={isPending}
-                            {...register("quantityRequired", { valueAsNumber: true })}
-                        />
-                        {errors.quantityRequired && (
-                            <p className="text-xs text-destructive">
-                                {errors.quantityRequired.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="product-recipe-unit">Đơn vị</Label>
-                        <Input
-                            id="product-recipe-unit"
-                            placeholder="Nhập đơn vị"
-                            disabled={isPending}
-                            {...register("unit")}
-                        />
-                        {errors.unit && (
-                            <p className="text-xs text-destructive">
-                                {errors.unit.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="product-recipe-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="product-recipe-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                                id="product-recipe-quantityRequired"
+                                name="quantityRequired"
+                                label="Quantity Required"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="product-recipe-unit"
+                        name="unit"
+                        label="Đơn vị"
+                        type="text"
+                        placeholder="Nhập đơn vị"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -180,10 +192,15 @@ export function ProductRecipeFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

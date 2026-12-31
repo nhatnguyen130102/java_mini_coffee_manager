@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/payments";
+const DEFAULT_PAYMENT_QUERY: PaymentQueryParams = { page: 1, pageSize: 100 };
 
 export const paymentApi = {
-    getAll: (params: PaymentQueryParams): Promise<PageResult<Payment>> =>
+    getAll: (params: PaymentQueryParams = DEFAULT_PAYMENT_QUERY): Promise<PageResult<Payment>> =>
         http.page<Payment>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

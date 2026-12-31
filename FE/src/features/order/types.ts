@@ -51,4 +51,6 @@ export interface OrderQueryParams {
     orderType?: string;
     status?: string;
     note?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

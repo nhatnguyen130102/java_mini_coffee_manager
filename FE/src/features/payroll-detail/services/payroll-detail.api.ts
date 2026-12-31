@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/payroll-details";
+const DEFAULT_PAYROLL_DETAIL_QUERY: PayrollDetailQueryParams = { page: 1, pageSize: 100 };
 
 export const payrollDetailApi = {
-    getAll: (params: PayrollDetailQueryParams): Promise<PageResult<PayrollDetail>> =>
+    getAll: (params: PayrollDetailQueryParams = DEFAULT_PAYROLL_DETAIL_QUERY): Promise<PageResult<PayrollDetail>> =>
         http.page<PayrollDetail>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

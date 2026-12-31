@@ -35,4 +35,6 @@ export interface WorkShiftQueryParams {
     active?: boolean;
     name?: string;
     description?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

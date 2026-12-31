@@ -48,4 +48,6 @@ export interface PayrollQueryParams {
     code?: string;
     active?: boolean;
     status?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

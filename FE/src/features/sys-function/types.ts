@@ -8,6 +8,8 @@ export interface SysFunction {
     module?: string | null;
     permission?: string | null;
     publicApi: boolean;
+    controllerName?: string | null;
+    methodName?: string | null;
     active: boolean;
     createdAt?: string | null;
     createdBy?: string | null;
@@ -23,6 +25,8 @@ export interface SysFunctionPayload {
     module?: string | null;
     permission?: string | null;
     publicApi: boolean;
+    controllerName?: string | null;
+    methodName?: string | null;
     active?: boolean;
 }
 
@@ -43,5 +47,5 @@ export interface SysFunctionQueryParams {
     permission?: string;
     publicApi?: boolean;
     sortBy?: string;
-    sortDir?: string;
+    sortDir?: "asc" | "desc";
 }

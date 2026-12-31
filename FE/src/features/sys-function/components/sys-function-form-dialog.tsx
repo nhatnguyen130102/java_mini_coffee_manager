@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateSysFunction,
     useUpdateSysFunction,
 } from "../services/sys-function.mutations";
+
 import {
     sysFunctionSchema,
     type SysFunctionFormValues,
 } from "../services/sys-function.schema";
+
 import type { SysFunction } from "../types";
 
 interface SysFunctionFormDialogProps {
@@ -36,8 +41,10 @@ export function SysFunctionFormDialog({
     item,
 }: SysFunctionFormDialogProps) {
     const isEdit = Boolean(item);
+
     const createMutation = useCreateSysFunction();
     const updateMutation = useUpdateSysFunction();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -51,6 +58,8 @@ export function SysFunctionFormDialog({
             module: "",
             permission: "",
             publicApi: false,
+            controllerName: "",
+            methodName: "",
             active: true,
         },
     });
@@ -82,12 +91,17 @@ export function SysFunctionFormDialog({
             module: item?.module ?? "",
             permission: item?.permission ?? "",
             publicApi: Boolean(item?.publicApi),
+            controllerName: item?.controllerName ?? "",
+            methodName: item?.methodName ?? "",
             active: item?.active ?? true,
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: SysFunctionFormValues) {
         try {
@@ -96,11 +110,18 @@ export function SysFunctionFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật sysfunction thành công");
+
+                toast.success(
+                    "Cập nhật sysfunction thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm sysfunction thành công");
+
+                toast.success(
+                    "Thêm sysfunction thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -117,7 +138,9 @@ export function SysFunctionFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật sysfunction" : "Thêm sysfunction"}
+                        {isEdit
+                            ? "Cập nhật sysfunction"
+                            : "Thêm sysfunction"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -126,118 +149,126 @@ export function SysFunctionFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-function-name">Tên</Label>
-                        <Input
-                            id="sys-function-name"
-                            placeholder="Nhập tên"
-                            disabled={isPending}
-                            {...register("name")}
-                        />
-                        {errors.name && (
-                            <p className="text-xs text-destructive">
-                                {errors.name.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-function-description">Mô tả</Label>
-                        <Input
-                            id="sys-function-description"
-                            placeholder="Nhập mô tả"
-                            disabled={isPending}
-                            {...register("description")}
-                        />
-                        {errors.description && (
-                            <p className="text-xs text-destructive">
-                                {errors.description.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-function-apiPath">Api Path</Label>
-                        <Input
-                            id="sys-function-apiPath"
-                            placeholder="Nhập api path"
-                            disabled={isPending}
-                            {...register("apiPath")}
-                        />
-                        {errors.apiPath && (
-                            <p className="text-xs text-destructive">
-                                {errors.apiPath.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-function-httpMethod">Http Method</Label>
-                        <Input
-                            id="sys-function-httpMethod"
-                            placeholder="Nhập http method"
-                            disabled={isPending}
-                            {...register("httpMethod")}
-                        />
-                        {errors.httpMethod && (
-                            <p className="text-xs text-destructive">
-                                {errors.httpMethod.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-function-module">Module</Label>
-                        <Input
-                            id="sys-function-module"
-                            placeholder="Nhập module"
-                            disabled={isPending}
-                            {...register("module")}
-                        />
-                        {errors.module && (
-                            <p className="text-xs text-destructive">
-                                {errors.module.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sys-function-permission">Permission</Label>
-                        <Input
-                            id="sys-function-permission"
-                            placeholder="Nhập permission"
-                            disabled={isPending}
-                            {...register("permission")}
-                        />
-                        {errors.permission && (
-                            <p className="text-xs text-destructive">
-                                {errors.permission.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="sys-function-publicApi"
-                            checked={watch_publicApi}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("publicApi", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="sys-function-publicApi">Public Api</Label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="sys-function-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="sys-function-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="sys-function-name"
+                        name="name"
+                        label="Tên"
+                        type="text"
+                        placeholder="Nhập tên"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-function-description"
+                        name="description"
+                        label="Mô tả"
+                        type="text"
+                        placeholder="Nhập mô tả"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-function-apiPath"
+                        name="apiPath"
+                        label="Api Path"
+                        type="text"
+                        placeholder="Nhập api path"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-function-httpMethod"
+                        name="httpMethod"
+                        label="Http Method"
+                        type="text"
+                        placeholder="Nhập http method"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-function-module"
+                        name="module"
+                        label="Module"
+                        type="text"
+                        placeholder="Nhập module"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-function-permission"
+                        name="permission"
+                        label="Permission"
+                        type="text"
+                        placeholder="Nhập permission"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="publicApi"
+                        label="Public Api"
+                        checked={watch_publicApi}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("publicApi", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
+                    <FormInput
+                        id="sys-function-controllerName"
+                        name="controllerName"
+                        label="Controller Name"
+                        type="text"
+                        placeholder="Nhập controller name"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="sys-function-methodName"
+                        name="methodName"
+                        label="Method Name"
+                        type="text"
+                        placeholder="Nhập method name"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -259,10 +290,15 @@ export function SysFunctionFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateWorkShift,
     useUpdateWorkShift,
 } from "../services/work-shift.mutations";
+
 import {
     workShiftSchema,
     type WorkShiftFormValues,
 } from "../services/work-shift.schema";
+
 import type { WorkShift } from "../types";
 
 interface WorkShiftFormDialogProps {
@@ -36,8 +41,10 @@ export function WorkShiftFormDialog({
     item,
 }: WorkShiftFormDialogProps) {
     const isEdit = Boolean(item);
+
     const createMutation = useCreateWorkShift();
     const updateMutation = useUpdateWorkShift();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -83,8 +90,11 @@ export function WorkShiftFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: WorkShiftFormValues) {
         try {
@@ -93,11 +103,18 @@ export function WorkShiftFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật ca làm việc thành công");
+
+                toast.success(
+                    "Cập nhật ca làm việc thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm ca làm việc thành công");
+
+                toast.success(
+                    "Thêm ca làm việc thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -114,7 +131,9 @@ export function WorkShiftFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật ca làm việc" : "Thêm ca làm việc"}
+                        {isEdit
+                            ? "Cập nhật ca làm việc"
+                            : "Thêm ca làm việc"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -123,104 +142,87 @@ export function WorkShiftFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="work-shift-name">Tên</Label>
-                        <Input
-                            id="work-shift-name"
-                            placeholder="Nhập tên"
-                            disabled={isPending}
-                            {...register("name")}
-                        />
-                        {errors.name && (
-                            <p className="text-xs text-destructive">
-                                {errors.name.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="work-shift-startTime">Giờ bắt đầu</Label>
-                        <Input
-                            id="work-shift-startTime"
-                            placeholder="Nhập giờ bắt đầu"
-                            disabled={isPending}
-                            {...register("startTime")}
-                        />
-                        {errors.startTime && (
-                            <p className="text-xs text-destructive">
-                                {errors.startTime.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="work-shift-endTime">Giờ kết thúc</Label>
-                        <Input
-                            id="work-shift-endTime"
-                            placeholder="Nhập giờ kết thúc"
-                            disabled={isPending}
-                            {...register("endTime")}
-                        />
-                        {errors.endTime && (
-                            <p className="text-xs text-destructive">
-                                {errors.endTime.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="work-shift-breakMinutes">Break Minutes</Label>
-                        <Input
-                            id="work-shift-breakMinutes"
-                            type="number"
-                            disabled={isPending}
-                            {...register("breakMinutes", { valueAsNumber: true })}
-                        />
-                        {errors.breakMinutes && (
-                            <p className="text-xs text-destructive">
-                                {errors.breakMinutes.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="work-shift-shiftAllowance">Shift Allowance</Label>
-                        <Input
-                            id="work-shift-shiftAllowance"
-                            type="number"
-                            disabled={isPending}
-                            {...register("shiftAllowance", { valueAsNumber: true })}
-                        />
-                        {errors.shiftAllowance && (
-                            <p className="text-xs text-destructive">
-                                {errors.shiftAllowance.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="work-shift-description">Mô tả</Label>
-                        <Input
-                            id="work-shift-description"
-                            placeholder="Nhập mô tả"
-                            disabled={isPending}
-                            {...register("description")}
-                        />
-                        {errors.description && (
-                            <p className="text-xs text-destructive">
-                                {errors.description.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="work-shift-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="work-shift-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="work-shift-name"
+                        name="name"
+                        label="Tên"
+                        type="text"
+                        placeholder="Nhập tên"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="work-shift-startTime"
+                        name="startTime"
+                        label="Giờ bắt đầu"
+                        type="text"
+                        placeholder="Nhập giờ bắt đầu"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="work-shift-endTime"
+                        name="endTime"
+                        label="Giờ kết thúc"
+                        type="text"
+                        placeholder="Nhập giờ kết thúc"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="work-shift-breakMinutes"
+                                name="breakMinutes"
+                                label="Break Minutes"
+                                type="number"
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="work-shift-shiftAllowance"
+                                name="shiftAllowance"
+                                label="Shift Allowance"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="work-shift-description"
+                        name="description"
+                        label="Mô tả"
+                        type="text"
+                        placeholder="Nhập mô tả"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -242,10 +244,15 @@ export function WorkShiftFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

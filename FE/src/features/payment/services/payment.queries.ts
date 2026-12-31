@@ -11,7 +11,9 @@ export const paymentKeys = {
     detail: (id: number) => [...paymentKeys.details(), id] as const,
 };
 
-export function usePayments(params: PaymentQueryParams) {
+const DEFAULT_PAYMENT_QUERY: PaymentQueryParams = { page: 1, pageSize: 100 };
+
+export function usePayments(params: PaymentQueryParams = DEFAULT_PAYMENT_QUERY) {
     return useQuery({
         queryKey: paymentKeys.list(params),
         queryFn: () => paymentApi.getAll(params),

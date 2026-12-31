@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/idx-sys-function-module";
+const DEFAULT_SYS_FUNCTION_QUERY: SysFunctionQueryParams = { page: 1, pageSize: 100 };
 
 export const sysFunctionApi = {
-    getAll: (params: SysFunctionQueryParams): Promise<PageResult<SysFunction>> =>
+    getAll: (params: SysFunctionQueryParams = DEFAULT_SYS_FUNCTION_QUERY): Promise<PageResult<SysFunction>> =>
         http.page<SysFunction>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),
@@ -27,7 +28,4 @@ export const sysFunctionApi = {
         http.delete<void>(`${BASE_PATH}/${id}`, {
             params: { soft },
         }),
-    
-    scanApi: (): Promise<any> =>
-        http.post<any>(`${BASE_PATH}/sync`, {}),
 };

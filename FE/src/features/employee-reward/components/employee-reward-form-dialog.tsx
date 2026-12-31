@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateEmployeeReward,
     useUpdateEmployeeReward,
 } from "../services/employee-reward.mutations";
+
 import {
     employeeRewardSchema,
     type EmployeeRewardFormValues,
 } from "../services/employee-reward.schema";
+
 import type { EmployeeReward } from "../types";
 
 interface EmployeeRewardFormDialogProps {
@@ -38,8 +43,10 @@ export function EmployeeRewardFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: employee
 
+
     const createMutation = useCreateEmployeeReward();
     const updateMutation = useUpdateEmployeeReward();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -83,8 +90,11 @@ export function EmployeeRewardFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: EmployeeRewardFormValues) {
         try {
@@ -93,11 +103,18 @@ export function EmployeeRewardFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật khen thưởng thành công");
+
+                toast.success(
+                    "Cập nhật khen thưởng thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm khen thưởng thành công");
+
+                toast.success(
+                    "Thêm khen thưởng thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -114,7 +131,9 @@ export function EmployeeRewardFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật khen thưởng" : "Thêm khen thưởng"}
+                        {isEdit
+                            ? "Cập nhật khen thưởng"
+                            : "Thêm khen thưởng"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -123,90 +142,76 @@ export function EmployeeRewardFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-reward-rewardDate">Reward Date</Label>
-                        <Input
-                            id="employee-reward-rewardDate"
-                            type="date"
-                            disabled={isPending}
-                            {...register("rewardDate")}
-                        />
-                        {errors.rewardDate && (
-                            <p className="text-xs text-destructive">
-                                {errors.rewardDate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-reward-rewardType">Reward Type</Label>
-                        <Input
-                            id="employee-reward-rewardType"
-                            placeholder="Nhập reward type"
-                            disabled={isPending}
-                            {...register("rewardType")}
-                        />
-                        {errors.rewardType && (
-                            <p className="text-xs text-destructive">
-                                {errors.rewardType.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-reward-rewardAmount">Reward Amount</Label>
-                        <Input
-                            id="employee-reward-rewardAmount"
-                            type="number"
-                            disabled={isPending}
-                            {...register("rewardAmount", { valueAsNumber: true })}
-                        />
-                        {errors.rewardAmount && (
-                            <p className="text-xs text-destructive">
-                                {errors.rewardAmount.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-reward-description">Mô tả</Label>
-                        <Input
-                            id="employee-reward-description"
-                            placeholder="Nhập mô tả"
-                            disabled={isPending}
-                            {...register("description")}
-                        />
-                        {errors.description && (
-                            <p className="text-xs text-destructive">
-                                {errors.description.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-reward-status">Trạng thái</Label>
-                        <Input
-                            id="employee-reward-status"
-                            placeholder="Nhập trạng thái"
-                            disabled={isPending}
-                            {...register("status")}
-                        />
-                        {errors.status && (
-                            <p className="text-xs text-destructive">
-                                {errors.status.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="employee-reward-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="employee-reward-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="employee-reward-rewardDate"
+                        name="rewardDate"
+                        label="Reward Date"
+                        type="date"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-reward-rewardType"
+                        name="rewardType"
+                        label="Reward Type"
+                        type="text"
+                        placeholder="Nhập reward type"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="employee-reward-rewardAmount"
+                                name="rewardAmount"
+                                label="Reward Amount"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="employee-reward-description"
+                        name="description"
+                        label="Mô tả"
+                        type="text"
+                        placeholder="Nhập mô tả"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-reward-status"
+                        name="status"
+                        label="Trạng thái"
+                        type="text"
+                        placeholder="Nhập trạng thái"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -228,10 +233,15 @@ export function EmployeeRewardFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

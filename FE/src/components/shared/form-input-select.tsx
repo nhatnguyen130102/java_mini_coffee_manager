@@ -77,12 +77,12 @@ export function FormSelect<T extends FieldValues>({
     return (
         <Field data-invalid={!!errorMessage || !!fetchError}>
             {/* Label */}
-            <FieldLabel htmlFor={inputId}>
-                {label}
+            <FieldLabel htmlFor={inputId} className="inline-flex w-fit items-center gap-0">
+                <span>{label}</span>
 
                 {required && (
                     <span
-                        className="ml-1 text-destructive"
+                        className="ml-0.5 text-destructive"
                         aria-hidden="true"
                     >
                         *

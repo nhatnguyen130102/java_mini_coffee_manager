@@ -49,4 +49,6 @@ export interface EmployeeQueryParams {
     phoneNumber?: string;
     salaryType?: string;
     status?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

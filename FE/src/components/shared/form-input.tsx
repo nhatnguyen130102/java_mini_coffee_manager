@@ -1,6 +1,8 @@
 import { useId, useState, type ComponentProps } from "react";
 import {
+    Controller,
     get,
+    type Control,
     type FieldValues,
     type Path,
     type UseFormRegister,
@@ -8,6 +10,7 @@ import {
     type RegisterOptions,
 } from "react-hook-form";
 
+import { NumericFormat } from "react-number-format";
 import { Eye, EyeOff } from "lucide-react";
 
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -22,22 +25,29 @@ import {
 interface FormInputProps<T extends FieldValues>
     extends Omit<
         ComponentProps<typeof InputGroupInput>,
-        "name"
+        "name" | "defaultValue"
     > {
     name: Path<T>;
     label: string;
     register: UseFormRegister<T>;
+    control?: Control<T>;
     errors?: FieldErrors<T>;
     required?: boolean;
     maskable?: boolean;
     initiallyMasked?: boolean;
     registerOptions?: RegisterOptions<T, Path<T>>;
+
+    // Currency
+    isCurrency?: boolean;
+    currency?: string;
+    decimalScale?: number;
 }
 
 export function FormInput<T extends FieldValues>({
     name,
     label,
     register,
+    control,
     errors,
     id,
     type = "text",
@@ -45,6 +55,12 @@ export function FormInput<T extends FieldValues>({
     maskable = false,
     initiallyMasked = true,
     disabled,
+    registerOptions,
+
+    isCurrency = false,
+    currency = "₫",
+    decimalScale = 2,
+
     ...props
 }: FormInputProps<T>) {
     const generatedId = useId();
@@ -60,10 +76,10 @@ export function FormInput<T extends FieldValues>({
         ? String(error.message)
         : null;
 
-    // Chỉ cho phép mask với text/password
     const canMask =
-        type === "password" ||
-        (maskable && type === "text");
+        !isCurrency &&
+        (type === "password" ||
+            (maskable && type === "text"));
 
     const inputType = canMask
         ? masked
@@ -71,37 +87,115 @@ export function FormInput<T extends FieldValues>({
             : "text"
         : type;
 
+    const commonProps = {
+        id: inputId,
+        disabled,
+        "aria-invalid": !!errorMessage,
+        "aria-describedby": errorMessage
+            ? errorId
+            : undefined,
+        "aria-required": required,
+    };
+
     return (
         <Field data-invalid={!!errorMessage}>
-            {/* Label */}
             <FieldLabel htmlFor={inputId}>
                 <span>
                     {label}
+
                     {required && (
-                        <span className="ml-0.5 text-destructive" aria-hidden="true">
+                        <span
+                            className="ml-0.5 text-destructive"
+                            aria-hidden="true"
+                        >
                             *
                         </span>
                     )}
                 </span>
             </FieldLabel>
 
-            {/* Input */}
             <InputGroup>
-                <InputGroupInput
-                    id={inputId}
-                    type={inputType}
-                    required={required}
-                    aria-required={required}
-                    aria-invalid={!!errorMessage}
-                    aria-describedby={
-                        errorMessage ? errorId : undefined
-                    }
-                    disabled={disabled}
-                    {...register(name)}
-                    {...props}
-                />
+                {isCurrency ? (
+                    control ? (
+                        <Controller
+                            name={name}
+                            control={control}
+                            rules={registerOptions}
+                            render={({ field }) => (
+                                <NumericFormat
+                                    {...props}
+                                    {...commonProps}
+                                    customInput={InputGroupInput}
+                                    name={field.name}
+                                    value={field.value ?? ""}
+                                    getInputRef={field.ref}
+                                    onBlur={field.onBlur}
+                                    onValueChange={(values) => {
+                                        field.onChange(
+                                            values.value === ""
+                                                ? null
+                                                : Number(values.value)
+                                        );
+                                    }}
+                                    valueIsNumericString={false}
+                                    thousandSeparator=","
+                                    decimalSeparator="."
+                                    decimalScale={decimalScale}
+                                    allowNegative={false}
+                                    allowLeadingZeros={false}
+                                    suffix={` ${currency}`}
+                                    type="text"
+                                    inputMode="decimal"
+                                />
+                            )}
+                        />
+                    ) : (
+                        <p className="text-sm text-destructive">
+                            Currency field requires control.
+                        </p>
+                    )
+                ) : (
+                    <InputGroupInput
+                        {...props}
+                        {...commonProps}
+                        type={inputType}
+                        required={required}
+                        {...register(name, {
+                            ...registerOptions,
+                            ...(type === "number"
+                                ? {
+                                    setValueAs: (value) => {
+                                        if (
+                                            value === "" ||
+                                            value == null
+                                        ) {
+                                            return undefined;
+                                        }
 
-                {/* Show / Hide password */}
+                                        const number = Number(value);
+
+                                        return Number.isFinite(number)
+                                            ? number
+                                            : undefined;
+                                    },
+                                }
+                                : {}),
+                        })}
+                        onChange={(event) => {
+                            if (type === "number") {
+                                const value = event.target.value;
+
+                                if (/^0+\d/.test(value)) {
+                                    event.target.value =
+                                        value.replace(/^0+(?=\d)/, "");
+                                }
+                            }
+
+                            register(name).onChange(event);
+                        }}
+                    />
+                )}
+
                 {canMask && (
                     <InputGroupAddon align="inline-end">
                         <InputGroupButton
@@ -129,7 +223,6 @@ export function FormInput<T extends FieldValues>({
                 )}
             </InputGroup>
 
-            {/* Error message */}
             {errorMessage && (
                 <p
                     id={errorId}

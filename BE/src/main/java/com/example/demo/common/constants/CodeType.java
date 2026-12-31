@@ -27,7 +27,10 @@ public enum CodeType {
     NOTIFICATION("seq_notifications_code", "NTF"),
     EMPLOYEE_NOTIFICATION("seq_employee_notifications_code", "ENTF"),
     SYS_FILE("seq_sys_files_code", "SFL"),
-    SYS_FUNCTION("seq_sys_functions_code", "SFN");
+    SYS_FUNCTION("seq_sys_functions_code", "SFN"),
+    SIDEBAR_FUNCTION_MAPPING("seq_sidebar_functions_code", "SFM"),
+    ROLE_FUNCTION_PERMISSION("seq_role_functions_permission_code", "RFP"),
+    UNIT("seq_roles_code", "UNIT");
 
     private final String sequenceName;
     private final String prefix;

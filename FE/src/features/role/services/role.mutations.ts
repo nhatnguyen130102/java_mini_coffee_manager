@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { RolePayload } from "../types";
+import type { PermissionMap, RolePayload } from "../types";
 import { roleApi } from "./role.api";
 import { roleKeys } from "./role.queries";
+
 
 export function useCreateRole() {
     const queryClient = useQueryClient();
@@ -45,6 +46,32 @@ export function useDeleteRole() {
             void queryClient.removeQueries({
                 queryKey: roleKeys.detail(variables.id),
             });
+        },
+    });
+}
+
+export function useUpdateRolePermissions() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({
+            id,
+            permissions,
+        }: {
+            id: number;
+            permissions: PermissionMap;
+        }) => roleApi.updatePermissions(id, permissions),
+
+        onSuccess: (_data, { id }) => {
+            return Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: roleKeys.lists(),
+                }),
+
+                queryClient.invalidateQueries({
+                    queryKey: roleKeys.detail(id),
+                }),
+            ]);
         },
     });
 }

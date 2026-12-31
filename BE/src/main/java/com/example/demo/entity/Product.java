@@ -26,8 +26,9 @@ public class Product extends BaseEntity {
     @Column(name = "cost_price", precision = 15, scale = 2)
     private BigDecimal costPrice;
 
-    @Column(name = "unit", length = 30)
-    private String unit;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "unit_id", nullable = false, foreignKey = @ForeignKey(name = "fk_products_unit"))
+    private Unit unit;
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;

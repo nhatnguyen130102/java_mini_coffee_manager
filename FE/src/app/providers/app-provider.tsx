@@ -13,7 +13,7 @@ export function AppProvider({
     return (
         <TooltipProvider>
             <QueryProvider>
-                <ThemeProvider>
+                <ThemeProvider defaultTheme="system" storageKey="coffee-theme">
                     {children}
                     <Toaster richColors position="top-right" />
                 </ThemeProvider>

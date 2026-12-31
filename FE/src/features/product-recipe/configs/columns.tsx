@@ -59,6 +59,7 @@ export function getProductRecipeColumns({
         }),
         columnHelper.accessor("product", {
             header: "Sản phẩm",
+            enableSorting: false,
             cell: ({ getValue }) => {
                 const ref = getValue();
                 return ref?.name || ref?.code || (ref?.id ? `#${ref.id}` : "--");
@@ -67,6 +68,7 @@ export function getProductRecipeColumns({
         }),
         columnHelper.accessor("ingredient", {
             header: "Nguyên liệu",
+            enableSorting: false,
             cell: ({ getValue }) => {
                 const ref = getValue();
                 return ref?.name || ref?.code || (ref?.id ? `#${ref.id}` : "--");

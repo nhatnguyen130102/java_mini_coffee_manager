@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateEmployeeNotification,
     useUpdateEmployeeNotification,
 } from "../services/employee-notification.mutations";
+
 import {
     employeeNotificationSchema,
     type EmployeeNotificationFormValues,
 } from "../services/employee-notification.schema";
+
 import type { EmployeeNotification } from "../types";
 
 interface EmployeeNotificationFormDialogProps {
@@ -38,8 +43,10 @@ export function EmployeeNotificationFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: notification, employee
 
+
     const createMutation = useCreateEmployeeNotification();
     const updateMutation = useUpdateEmployeeNotification();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -78,8 +85,11 @@ export function EmployeeNotificationFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: EmployeeNotificationFormValues) {
         try {
@@ -88,11 +98,18 @@ export function EmployeeNotificationFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật thông báo nhân viên thành công");
+
+                toast.success(
+                    "Cập nhật thông báo nhân viên thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm thông báo nhân viên thành công");
+
+                toast.success(
+                    "Thêm thông báo nhân viên thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -109,7 +126,9 @@ export function EmployeeNotificationFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật thông báo nhân viên" : "Thêm thông báo nhân viên"}
+                        {isEdit
+                            ? "Cập nhật thông báo nhân viên"
+                            : "Thêm thông báo nhân viên"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -118,48 +137,42 @@ export function EmployeeNotificationFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="employee-notification-isRead"
-                            checked={watch_isRead}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("isRead", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="employee-notification-isRead">Đã đọc</Label>
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-notification-readAt">Read At</Label>
-                        <Input
-                            id="employee-notification-readAt"
-                            placeholder="Nhập read at"
-                            disabled={isPending}
-                            {...register("readAt")}
-                        />
-                        {errors.readAt && (
-                            <p className="text-xs text-destructive">
-                                {errors.readAt.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="employee-notification-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="employee-notification-active">Đang hoạt động</Label>
-                    </div>
+                    <FormCheckbox
+                        name="isRead"
+                        label="Đã đọc"
+                        checked={watch_isRead}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("isRead", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
+                    <FormInput
+                        id="employee-notification-readAt"
+                        name="readAt"
+                        label="Read At"
+                        type="text"
+                        placeholder="Nhập read at"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -181,10 +194,15 @@ export function EmployeeNotificationFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

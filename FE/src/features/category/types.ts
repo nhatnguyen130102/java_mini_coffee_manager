@@ -35,4 +35,6 @@ export interface CategoryQueryParams {
     active?: boolean;
     name?: string;
     description?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

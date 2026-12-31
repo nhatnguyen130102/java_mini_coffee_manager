@@ -36,4 +36,6 @@ export interface ProductRecipeQueryParams {
     code?: string;
     active?: boolean;
     unit?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

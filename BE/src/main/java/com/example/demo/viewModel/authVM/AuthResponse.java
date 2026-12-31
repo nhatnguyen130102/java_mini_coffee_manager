@@ -1,6 +1,7 @@
 package com.example.demo.viewModel.authVM;
 
 import com.example.demo.viewModel.userVM.UserResponse;
+import com.example.demo.viewModel.userVM.UserResponseVM;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,5 +20,5 @@ public class AuthResponse {
 
     private Long expiresIn;
 
-    private UserResponse user;
+    private UserResponseVM user;
 }

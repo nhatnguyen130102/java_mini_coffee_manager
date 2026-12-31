@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateIngredient,
     useUpdateIngredient,
 } from "../services/ingredient.mutations";
+
 import {
     ingredientSchema,
     type IngredientFormValues,
 } from "../services/ingredient.schema";
+
 import type { Ingredient } from "../types";
 
 interface IngredientFormDialogProps {
@@ -38,8 +43,10 @@ export function IngredientFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: supplier
 
+
     const createMutation = useCreateIngredient();
     const updateMutation = useUpdateIngredient();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -83,8 +90,11 @@ export function IngredientFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: IngredientFormValues) {
         try {
@@ -93,11 +103,18 @@ export function IngredientFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật nguyên liệu thành công");
+
+                toast.success(
+                    "Cập nhật nguyên liệu thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm nguyên liệu thành công");
+
+                toast.success(
+                    "Thêm nguyên liệu thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -114,7 +131,9 @@ export function IngredientFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật nguyên liệu" : "Thêm nguyên liệu"}
+                        {isEdit
+                            ? "Cập nhật nguyên liệu"
+                            : "Thêm nguyên liệu"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -123,90 +142,75 @@ export function IngredientFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="ingredient-name">Tên</Label>
-                        <Input
-                            id="ingredient-name"
-                            placeholder="Nhập tên"
-                            disabled={isPending}
-                            {...register("name")}
-                        />
-                        {errors.name && (
-                            <p className="text-xs text-destructive">
-                                {errors.name.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="ingredient-unit">Đơn vị</Label>
-                        <Input
-                            id="ingredient-unit"
-                            placeholder="Nhập đơn vị"
-                            disabled={isPending}
-                            {...register("unit")}
-                        />
-                        {errors.unit && (
-                            <p className="text-xs text-destructive">
-                                {errors.unit.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="ingredient-stockQuantity">Stock Quantity</Label>
-                        <Input
-                            id="ingredient-stockQuantity"
-                            type="number"
-                            disabled={isPending}
-                            {...register("stockQuantity", { valueAsNumber: true })}
-                        />
-                        {errors.stockQuantity && (
-                            <p className="text-xs text-destructive">
-                                {errors.stockQuantity.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="ingredient-minStockLevel">Min Stock Level</Label>
-                        <Input
-                            id="ingredient-minStockLevel"
-                            type="number"
-                            disabled={isPending}
-                            {...register("minStockLevel", { valueAsNumber: true })}
-                        />
-                        {errors.minStockLevel && (
-                            <p className="text-xs text-destructive">
-                                {errors.minStockLevel.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="ingredient-unitCost">Unit Cost</Label>
-                        <Input
-                            id="ingredient-unitCost"
-                            type="number"
-                            disabled={isPending}
-                            {...register("unitCost", { valueAsNumber: true })}
-                        />
-                        {errors.unitCost && (
-                            <p className="text-xs text-destructive">
-                                {errors.unitCost.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="ingredient-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="ingredient-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="ingredient-name"
+                        name="name"
+                        label="Tên"
+                        type="text"
+                        placeholder="Nhập tên"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="ingredient-unit"
+                        name="unit"
+                        label="Đơn vị"
+                        type="text"
+                        placeholder="Nhập đơn vị"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="ingredient-stockQuantity"
+                                name="stockQuantity"
+                                label="Stock Quantity"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="ingredient-minStockLevel"
+                                name="minStockLevel"
+                                label="Min Stock Level"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="ingredient-unitCost"
+                                name="unitCost"
+                                label="Unit Cost"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -228,10 +232,15 @@ export function IngredientFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

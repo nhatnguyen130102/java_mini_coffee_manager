@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/categories";
+const DEFAULT_CATEGORY_QUERY: CategoryQueryParams = { page: 1, pageSize: 100 };
 
 export const categoryApi = {
-    getAll: (params: CategoryQueryParams): Promise<PageResult<Category>> =>
+    getAll: (params: CategoryQueryParams = DEFAULT_CATEGORY_QUERY): Promise<PageResult<Category>> =>
         http.page<Category>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

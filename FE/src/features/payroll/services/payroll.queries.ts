@@ -11,7 +11,9 @@ export const payrollKeys = {
     detail: (id: number) => [...payrollKeys.details(), id] as const,
 };
 
-export function usePayrolls(params: PayrollQueryParams) {
+const DEFAULT_PAYROLL_QUERY: PayrollQueryParams = { page: 1, pageSize: 100 };
+
+export function usePayrolls(params: PayrollQueryParams = DEFAULT_PAYROLL_QUERY) {
     return useQuery({
         queryKey: payrollKeys.list(params),
         queryFn: () => payrollApi.getAll(params),

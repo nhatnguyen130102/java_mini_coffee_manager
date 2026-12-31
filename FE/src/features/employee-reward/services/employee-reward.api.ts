@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/employee-rewards";
+const DEFAULT_EMPLOYEE_REWARD_QUERY: EmployeeRewardQueryParams = { page: 1, pageSize: 100 };
 
 export const employeeRewardApi = {
-    getAll: (params: EmployeeRewardQueryParams): Promise<PageResult<EmployeeReward>> =>
+    getAll: (params: EmployeeRewardQueryParams = DEFAULT_EMPLOYEE_REWARD_QUERY): Promise<PageResult<EmployeeReward>> =>
         http.page<EmployeeReward>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

@@ -1,6 +1,7 @@
 import { cleanQueryParams, http } from "@/lib/http";
 import type { PageResult } from "@/types/api.types";
 import type {
+    PermissionMap,
     Role,
     RolePayload,
     RoleQueryParams,
@@ -27,4 +28,13 @@ export const roleApi = {
         http.delete<void>(`${BASE_PATH}/${id}`, {
             params: { soft },
         }),
+    
+    updatePermissions: (
+        id: number,
+        permissions: PermissionMap
+    ): Promise<Role> =>
+        http.put<Role>(
+            `/roles/${id}/permissions`,
+            { permissions }
+        ),
 };

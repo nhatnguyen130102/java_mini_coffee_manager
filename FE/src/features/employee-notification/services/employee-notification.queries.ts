@@ -11,7 +11,9 @@ export const employeeNotificationKeys = {
     detail: (id: number) => [...employeeNotificationKeys.details(), id] as const,
 };
 
-export function useEmployeeNotifications(params: EmployeeNotificationQueryParams) {
+const DEFAULT_EMPLOYEE_NOTIFICATION_QUERY: EmployeeNotificationQueryParams = { page: 1, pageSize: 100 };
+
+export function useEmployeeNotifications(params: EmployeeNotificationQueryParams = DEFAULT_EMPLOYEE_NOTIFICATION_QUERY) {
     return useQuery({
         queryKey: employeeNotificationKeys.list(params),
         queryFn: () => employeeNotificationApi.getAll(params),

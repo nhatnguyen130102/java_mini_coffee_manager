@@ -59,6 +59,7 @@ export function getCategoryColumns({
         }),
         columnHelper.accessor("parent", {
             header: "Danh mục cha",
+            enableSorting: false,
             cell: ({ getValue }) => {
                 const ref = getValue();
                 return ref?.name || ref?.code || (ref?.id ? `#${ref.id}` : "--");

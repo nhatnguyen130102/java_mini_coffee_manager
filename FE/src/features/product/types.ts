@@ -11,7 +11,7 @@ export interface Product {
     name: string;
     price: number;
     costPrice?: number | null;
-    unit?: string | null;
+    unit?: any;
     imageUrl?: string | null;
     description?: string | null;
     isAvailable: boolean;
@@ -20,6 +20,7 @@ export interface Product {
     createdBy?: string | null;
     updatedAt?: string | null;
     updatedBy?: string | null;
+    unitId: number;
 }
 
 export interface ProductPayload {
@@ -48,4 +49,6 @@ export interface ProductQueryParams {
     imageUrl?: string;
     description?: string;
     isAvailable?: boolean;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

@@ -50,4 +50,6 @@ export interface InventoryTransactionQueryParams {
     transactionType?: string;
     referenceCode?: string;
     note?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/idx-sys-file-name";
+const DEFAULT_SYS_FILE_QUERY: SysFileQueryParams = { page: 1, pageSize: 100 };
 
 export const sysFileApi = {
-    getAll: (params: SysFileQueryParams): Promise<PageResult<SysFile>> =>
+    getAll: (params: SysFileQueryParams = DEFAULT_SYS_FILE_QUERY): Promise<PageResult<SysFile>> =>
         http.page<SysFile>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

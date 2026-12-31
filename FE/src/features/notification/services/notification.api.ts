@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/notifications";
+const DEFAULT_NOTIFICATION_QUERY: NotificationQueryParams = { page: 1, pageSize: 100 };
 
 export const notificationApi = {
-    getAll: (params: NotificationQueryParams): Promise<PageResult<Notification>> =>
+    getAll: (params: NotificationQueryParams = DEFAULT_NOTIFICATION_QUERY): Promise<PageResult<Notification>> =>
         http.page<Notification>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

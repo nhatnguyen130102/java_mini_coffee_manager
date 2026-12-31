@@ -71,6 +71,7 @@ export function getEmployeeRewardColumns({
         }),
         columnHelper.accessor("employee", {
             header: "Nhân viên",
+            enableSorting: false,
             cell: ({ getValue }) => {
                 const ref = getValue();
                 return ref?.name || ref?.code || (ref?.id ? `#${ref.id}` : "--");

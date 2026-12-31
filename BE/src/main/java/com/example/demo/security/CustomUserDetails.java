@@ -68,4 +68,8 @@ public class CustomUserDetails implements UserDetails {
     public Long getId() {
         return user.getId();
     }
+
+    public Long getRoleId() {
+        return user.getRole().getId();
+    }
 }

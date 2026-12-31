@@ -1,16 +1,18 @@
-export { default as UsersPage } from "./pages/user-page";
-export { usersApi } from "./services/user.api";
-export { userKeys, useUsers, useUserDetail } from "./services/users.queries";
+export { default as UserPage } from "./pages/user-page";
+export { userApi } from "./services/user.api";
+export {
+    userKeys,
+    useUsers,
+    useUserDetail,
+} from "./services/user.queries";
 export {
     useCreateUser,
     useUpdateUser,
     useDeleteUser,
-} from "./services/users.mutations";
+} from "./services/user.mutations";
 export type {
     User,
-    UserDetail,
-    CreateUserPayload,
-    UpdateUserPayload,
+    UserPayload,
     UserQueryParams,
     UserSearchField,
     UserActiveFilter,

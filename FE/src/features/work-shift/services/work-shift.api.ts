@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/work-shifts";
+const DEFAULT_WORK_SHIFT_QUERY: WorkShiftQueryParams = { page: 1, pageSize: 100 };
 
 export const workShiftApi = {
-    getAll: (params: WorkShiftQueryParams): Promise<PageResult<WorkShift>> =>
+    getAll: (params: WorkShiftQueryParams = DEFAULT_WORK_SHIFT_QUERY): Promise<PageResult<WorkShift>> =>
         http.page<WorkShift>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

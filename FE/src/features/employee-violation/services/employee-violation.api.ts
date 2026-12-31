@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/employee-violations";
+const DEFAULT_EMPLOYEE_VIOLATION_QUERY: EmployeeViolationQueryParams = { page: 1, pageSize: 100 };
 
 export const employeeViolationApi = {
-    getAll: (params: EmployeeViolationQueryParams): Promise<PageResult<EmployeeViolation>> =>
+    getAll: (params: EmployeeViolationQueryParams = DEFAULT_EMPLOYEE_VIOLATION_QUERY): Promise<PageResult<EmployeeViolation>> =>
         http.page<EmployeeViolation>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

@@ -18,6 +18,7 @@ import com.example.demo.viewModel.authVM.AuthResponse;
 import com.example.demo.viewModel.authVM.LoginRequest;
 import com.example.demo.viewModel.authVM.RegisterRequest;
 import com.example.demo.viewModel.userVM.UserResponse;
+import com.example.demo.viewModel.userVM.UserResponseVM;
 
 import lombok.RequiredArgsConstructor;
 
@@ -54,7 +55,7 @@ public class AuthService {
         String accessToken = jwtTokenProvider.generateToken(userDetails);
 
         // 4. Mapping User -> UserResponse
-        UserResponse userResponse = userMapper.toResponse(userDetails.getUser());
+        UserResponseVM userResponse = userMapper.toResponse(userDetails.getUser());
 
         // 5. Tạo AuthResponse
         return new AuthResponse(
@@ -70,7 +71,7 @@ public class AuthService {
     // ==============================
 
     @Transactional
-    public UserResponse register(RegisterRequest request) {
+    public UserResponseVM register(RegisterRequest request) {
 
         // 1. Kiểm tra Username
         if (userRepository.existsByUsername(request.getUsername())) {

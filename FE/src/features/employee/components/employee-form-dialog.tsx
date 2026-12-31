@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateEmployee,
     useUpdateEmployee,
 } from "../services/employee.mutations";
+
 import {
     employeeSchema,
     type EmployeeFormValues,
 } from "../services/employee.schema";
+
 import type { Employee } from "../types";
 
 interface EmployeeFormDialogProps {
@@ -38,8 +43,10 @@ export function EmployeeFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: user, position
 
+
     const createMutation = useCreateEmployee();
     const updateMutation = useUpdateEmployee();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -87,8 +94,11 @@ export function EmployeeFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: EmployeeFormValues) {
         try {
@@ -97,11 +107,18 @@ export function EmployeeFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật nhân viên thành công");
+
+                toast.success(
+                    "Cập nhật nhân viên thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm nhân viên thành công");
+
+                toast.success(
+                    "Thêm nhân viên thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -118,7 +135,9 @@ export function EmployeeFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật nhân viên" : "Thêm nhân viên"}
+                        {isEdit
+                            ? "Cập nhật nhân viên"
+                            : "Thêm nhân viên"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -127,118 +146,99 @@ export function EmployeeFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-fullName">Họ tên</Label>
-                        <Input
-                            id="employee-fullName"
-                            placeholder="Nhập họ tên"
-                            disabled={isPending}
-                            {...register("fullName")}
-                        />
-                        {errors.fullName && (
-                            <p className="text-xs text-destructive">
-                                {errors.fullName.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-phoneNumber">Số điện thoại</Label>
-                        <Input
-                            id="employee-phoneNumber"
-                            placeholder="Nhập số điện thoại"
-                            disabled={isPending}
-                            {...register("phoneNumber")}
-                        />
-                        {errors.phoneNumber && (
-                            <p className="text-xs text-destructive">
-                                {errors.phoneNumber.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-hireDate">Ngày vào làm</Label>
-                        <Input
-                            id="employee-hireDate"
-                            type="date"
-                            disabled={isPending}
-                            {...register("hireDate")}
-                        />
-                        {errors.hireDate && (
-                            <p className="text-xs text-destructive">
-                                {errors.hireDate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-terminationDate">Termination Date</Label>
-                        <Input
-                            id="employee-terminationDate"
-                            type="date"
-                            disabled={isPending}
-                            {...register("terminationDate")}
-                        />
-                        {errors.terminationDate && (
-                            <p className="text-xs text-destructive">
-                                {errors.terminationDate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-salaryType">Salary Type</Label>
-                        <Input
-                            id="employee-salaryType"
-                            placeholder="Nhập salary type"
-                            disabled={isPending}
-                            {...register("salaryType")}
-                        />
-                        {errors.salaryType && (
-                            <p className="text-xs text-destructive">
-                                {errors.salaryType.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-baseSalary">Base Salary</Label>
-                        <Input
-                            id="employee-baseSalary"
-                            type="number"
-                            disabled={isPending}
-                            {...register("baseSalary", { valueAsNumber: true })}
-                        />
-                        {errors.baseSalary && (
-                            <p className="text-xs text-destructive">
-                                {errors.baseSalary.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-status">Trạng thái</Label>
-                        <Input
-                            id="employee-status"
-                            placeholder="Nhập trạng thái"
-                            disabled={isPending}
-                            {...register("status")}
-                        />
-                        {errors.status && (
-                            <p className="text-xs text-destructive">
-                                {errors.status.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="employee-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="employee-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="employee-fullName"
+                        name="fullName"
+                        label="Họ tên"
+                        type="text"
+                        placeholder="Nhập họ tên"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-phoneNumber"
+                        name="phoneNumber"
+                        label="Số điện thoại"
+                        type="tel"
+                        placeholder="Nhập số điện thoại"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-hireDate"
+                        name="hireDate"
+                        label="Ngày vào làm"
+                        type="date"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-terminationDate"
+                        name="terminationDate"
+                        label="Termination Date"
+                        type="date"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-salaryType"
+                        name="salaryType"
+                        label="Salary Type"
+                        type="text"
+                        placeholder="Nhập salary type"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="employee-baseSalary"
+                                name="baseSalary"
+                                label="Base Salary"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="employee-status"
+                        name="status"
+                        label="Trạng thái"
+                        type="text"
+                        placeholder="Nhập trạng thái"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -260,10 +260,15 @@ export function EmployeeFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

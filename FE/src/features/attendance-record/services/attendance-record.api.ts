@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/attendance-records";
+const DEFAULT_ATTENDANCE_RECORD_QUERY: AttendanceRecordQueryParams = { page: 1, pageSize: 100 };
 
 export const attendanceRecordApi = {
-    getAll: (params: AttendanceRecordQueryParams): Promise<PageResult<AttendanceRecord>> =>
+    getAll: (params: AttendanceRecordQueryParams = DEFAULT_ATTENDANCE_RECORD_QUERY): Promise<PageResult<AttendanceRecord>> =>
         http.page<AttendanceRecord>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

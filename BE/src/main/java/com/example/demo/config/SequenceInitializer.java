@@ -41,7 +41,8 @@ public class SequenceInitializer implements CommandLineRunner {
             "seq_notifications_code",
             "seq_employee_notifications_code",
             "seq_sys_files_code",
-            "seq_sys_functions_code");
+            "seq_sys_functions_code",
+            "seq_sidebar_functions_code");
 
     private final JdbcTemplate jdbcTemplate;
 

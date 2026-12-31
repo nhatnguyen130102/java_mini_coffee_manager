@@ -11,7 +11,9 @@ export const categoryKeys = {
     detail: (id: number) => [...categoryKeys.details(), id] as const,
 };
 
-export function useCategories(params: CategoryQueryParams) {
+const DEFAULT_CATEGORY_QUERY: CategoryQueryParams = { page: 1, pageSize: 100 };
+
+export function useCategories(params: CategoryQueryParams = DEFAULT_CATEGORY_QUERY) {
     return useQuery({
         queryKey: categoryKeys.list(params),
         queryFn: () => categoryApi.getAll(params),

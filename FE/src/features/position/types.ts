@@ -28,4 +28,6 @@ export interface PositionQueryParams {
     code?: string;
     active?: boolean;
     name?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

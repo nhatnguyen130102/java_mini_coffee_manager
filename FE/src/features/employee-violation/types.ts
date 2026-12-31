@@ -42,4 +42,6 @@ export interface EmployeeViolationQueryParams {
     violationType?: string;
     description?: string;
     status?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

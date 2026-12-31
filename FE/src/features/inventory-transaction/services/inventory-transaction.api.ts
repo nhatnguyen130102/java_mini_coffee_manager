@@ -7,9 +7,10 @@ import type {
 } from "../types";
 
 const BASE_PATH = "/inventory-transactions";
+const DEFAULT_INVENTORY_TRANSACTION_QUERY: InventoryTransactionQueryParams = { page: 1, pageSize: 100 };
 
 export const inventoryTransactionApi = {
-    getAll: (params: InventoryTransactionQueryParams): Promise<PageResult<InventoryTransaction>> =>
+    getAll: (params: InventoryTransactionQueryParams = DEFAULT_INVENTORY_TRANSACTION_QUERY): Promise<PageResult<InventoryTransaction>> =>
         http.page<InventoryTransaction>(`${BASE_PATH}/getAll`, {
             params: cleanQueryParams(params),
         }),

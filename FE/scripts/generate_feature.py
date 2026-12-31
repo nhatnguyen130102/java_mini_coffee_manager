@@ -60,6 +60,7 @@ ENTITY_LABELS_VI: Dict[str, str] = {
     "Supplier": "Nhà cung cấp",
     "User": "Người dùng",
     "WorkShift": "Ca làm việc",
+    "Unit":"Đơn vị tính"
 }
 
 FIELD_LABELS_VI: Dict[str, str] = {

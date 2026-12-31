@@ -19,12 +19,16 @@ export interface PageResult<T> {
     pagination: PaginationMeta;
 }
 
+export type UserPermissionMap = Record<string, Record<string, boolean>>;
+
 export interface UserResponse {
     id: number;
     username: string;
     email?: string;
     fullName?: string;
     role?: string;
+    roleName?: string;
+    permissions?: UserPermissionMap | null;
 }
 
 export interface AuthResponse {

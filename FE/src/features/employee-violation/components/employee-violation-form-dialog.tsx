@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateEmployeeViolation,
     useUpdateEmployeeViolation,
 } from "../services/employee-violation.mutations";
+
 import {
     employeeViolationSchema,
     type EmployeeViolationFormValues,
 } from "../services/employee-violation.schema";
+
 import type { EmployeeViolation } from "../types";
 
 interface EmployeeViolationFormDialogProps {
@@ -38,8 +43,10 @@ export function EmployeeViolationFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: employee
 
+
     const createMutation = useCreateEmployeeViolation();
     const updateMutation = useUpdateEmployeeViolation();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -83,8 +90,11 @@ export function EmployeeViolationFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: EmployeeViolationFormValues) {
         try {
@@ -93,11 +103,18 @@ export function EmployeeViolationFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật vi phạm thành công");
+
+                toast.success(
+                    "Cập nhật vi phạm thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm vi phạm thành công");
+
+                toast.success(
+                    "Thêm vi phạm thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -114,7 +131,9 @@ export function EmployeeViolationFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật vi phạm" : "Thêm vi phạm"}
+                        {isEdit
+                            ? "Cập nhật vi phạm"
+                            : "Thêm vi phạm"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -123,90 +142,76 @@ export function EmployeeViolationFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-violation-violationDate">Violation Date</Label>
-                        <Input
-                            id="employee-violation-violationDate"
-                            type="date"
-                            disabled={isPending}
-                            {...register("violationDate")}
-                        />
-                        {errors.violationDate && (
-                            <p className="text-xs text-destructive">
-                                {errors.violationDate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-violation-violationType">Violation Type</Label>
-                        <Input
-                            id="employee-violation-violationType"
-                            placeholder="Nhập violation type"
-                            disabled={isPending}
-                            {...register("violationType")}
-                        />
-                        {errors.violationType && (
-                            <p className="text-xs text-destructive">
-                                {errors.violationType.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-violation-penaltyAmount">Penalty Amount</Label>
-                        <Input
-                            id="employee-violation-penaltyAmount"
-                            type="number"
-                            disabled={isPending}
-                            {...register("penaltyAmount", { valueAsNumber: true })}
-                        />
-                        {errors.penaltyAmount && (
-                            <p className="text-xs text-destructive">
-                                {errors.penaltyAmount.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-violation-description">Mô tả</Label>
-                        <Input
-                            id="employee-violation-description"
-                            placeholder="Nhập mô tả"
-                            disabled={isPending}
-                            {...register("description")}
-                        />
-                        {errors.description && (
-                            <p className="text-xs text-destructive">
-                                {errors.description.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="employee-violation-status">Trạng thái</Label>
-                        <Input
-                            id="employee-violation-status"
-                            placeholder="Nhập trạng thái"
-                            disabled={isPending}
-                            {...register("status")}
-                        />
-                        {errors.status && (
-                            <p className="text-xs text-destructive">
-                                {errors.status.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="employee-violation-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="employee-violation-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="employee-violation-violationDate"
+                        name="violationDate"
+                        label="Violation Date"
+                        type="date"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-violation-violationType"
+                        name="violationType"
+                        label="Violation Type"
+                        type="text"
+                        placeholder="Nhập violation type"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="employee-violation-penaltyAmount"
+                                name="penaltyAmount"
+                                label="Penalty Amount"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="employee-violation-description"
+                        name="description"
+                        label="Mô tả"
+                        type="text"
+                        placeholder="Nhập mô tả"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="employee-violation-status"
+                        name="status"
+                        label="Trạng thái"
+                        type="text"
+                        placeholder="Nhập trạng thái"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -228,10 +233,15 @@ export function EmployeeViolationFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

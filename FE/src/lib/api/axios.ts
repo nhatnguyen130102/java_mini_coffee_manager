@@ -1,6 +1,7 @@
 import axios, { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from "axios";
 import { ApiError, type ApiResponse } from "@/types/api.types";
 import { tokenStorage } from "../token-storage";
+import { apiErrorManager } from "./api-error-manager";
 
 
 export const apiClient = axios.create({
@@ -68,19 +69,17 @@ apiClient.interceptors.response.use(
         // ==============================
         // 401 - TOKEN INVALID / EXPIRED
         // ==============================
-        if (
-            status === 401 &&
-            !url.includes("/auth/login")
-        ) {
+        if (status === 401 && !url.includes("/auth/login")) {
             tokenStorage.clearAuth();
 
-            if (
-                !isRedirectingToLogin &&
-                window.location.pathname !== "/login"
-            ) {
-                isRedirectingToLogin = true;
-
-                window.location.replace("/login");
+            if (window.location.pathname !== "/login") {
+                apiErrorManager.show({
+                    status: 401,
+                    title: "Phiên đăng nhập hết hạn",
+                    message:
+                        "Phiên đăng nhập của bạn đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.",
+                    redirectTo: "/login",
+                });
             }
         }
 
@@ -88,11 +87,32 @@ apiClient.interceptors.response.use(
         // 403 - FORBIDDEN
         // ==============================
         if (status === 403) {
-            console.warn(
-                "[API] Không có quyền truy cập:",
-                url
-            );
+            apiErrorManager.show({
+                status: 403,
+                title: "Không có quyền truy cập",
+                message:
+                    "Bạn không có quyền thực hiện thao tác này.",
+                redirectTo: "/dashboard",
+            });
         }
+
+        // if (status === 404) {
+        //     apiErrorManager.show({
+        //         status: 404,
+        //         title: "Không tìm thấy tài nguyên",
+        //         message:
+        //             "Tài nguyên bạn yêu cầu không tồn tại hoặc đã bị xóa.",
+        //         redirectTo: "/dashboard",
+        //     });
+        // }
+
+
+        // if (status === 403) {
+        //     console.warn(
+        //         "[API] Không có quyền truy cập:",
+        //         url
+        //     );
+        // }
 
         // ==============================
         // ERROR MESSAGE

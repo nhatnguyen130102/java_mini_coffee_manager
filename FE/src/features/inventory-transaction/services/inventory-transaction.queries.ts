@@ -11,7 +11,9 @@ export const inventoryTransactionKeys = {
     detail: (id: number) => [...inventoryTransactionKeys.details(), id] as const,
 };
 
-export function useInventoryTransactions(params: InventoryTransactionQueryParams) {
+const DEFAULT_INVENTORY_TRANSACTION_QUERY: InventoryTransactionQueryParams = { page: 1, pageSize: 100 };
+
+export function useInventoryTransactions(params: InventoryTransactionQueryParams = DEFAULT_INVENTORY_TRANSACTION_QUERY) {
     return useQuery({
         queryKey: inventoryTransactionKeys.list(params),
         queryFn: () => inventoryTransactionApi.getAll(params),

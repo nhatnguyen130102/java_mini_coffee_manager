@@ -11,7 +11,9 @@ export const ingredientKeys = {
     detail: (id: number) => [...ingredientKeys.details(), id] as const,
 };
 
-export function useIngredients(params: IngredientQueryParams) {
+const DEFAULT_INGREDIENT_QUERY: IngredientQueryParams = { page: 1, pageSize: 100 };
+
+export function useIngredients(params: IngredientQueryParams = DEFAULT_INGREDIENT_QUERY) {
     return useQuery({
         queryKey: ingredientKeys.list(params),
         queryFn: () => ingredientApi.getAll(params),

@@ -5,6 +5,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import type {
     DetailField,
 } from "./entity-detail.types";
+import { Check, X } from "lucide-react";
 
 function getNestedValue(
     object: unknown,
@@ -30,8 +31,12 @@ function formatValue(value: unknown, type?: string) {
     switch (type) {
         case "boolean":
             return (
-                <Badge variant={value ? "default" : "secondary"}>
-                    {value ? "Hoạt động" : "Không hoạt động"}
+                <Badge variant={value ? "secondary" : "secondary"}>
+                    {value ? (
+                        <Check className="h-4 w-4 text-green-500" />
+                    ) : (
+                        <X className="h-4 w-4 text-red-500" />
+                    )}
                 </Badge>
             );
 

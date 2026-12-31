@@ -11,7 +11,9 @@ export const productKeys = {
     detail: (id: number) => [...productKeys.details(), id] as const,
 };
 
-export function useProducts(params: ProductQueryParams) {
+const DEFAULT_PRODUCT_QUERY: ProductQueryParams = { page: 1, pageSize: 100 };
+
+export function useProducts(params: ProductQueryParams = DEFAULT_PRODUCT_QUERY) {
     return useQuery({
         queryKey: productKeys.list(params),
         queryFn: () => productApi.getAll(params),

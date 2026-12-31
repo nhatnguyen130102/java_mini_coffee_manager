@@ -42,4 +42,6 @@ export interface EmployeeRewardQueryParams {
     rewardType?: string;
     description?: string;
     status?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }

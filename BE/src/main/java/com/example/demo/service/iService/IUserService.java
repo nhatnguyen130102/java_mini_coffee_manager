@@ -6,9 +6,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import com.example.demo.viewModel.userVM.*;
 
 public interface IUserService {
-    Page<UserResponse> getAllUsers(Pageable pageable, UserFilter filter);
-
-    UserResponse createUser(UserCreateRequest request);
+    UserResponseVM createUser(UserCreateRequest request);
 
     UserDetails loadUserById(Long id);
 }

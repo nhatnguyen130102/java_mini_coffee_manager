@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateInventoryTransaction,
     useUpdateInventoryTransaction,
 } from "../services/inventory-transaction.mutations";
+
 import {
     inventoryTransactionSchema,
     type InventoryTransactionFormValues,
 } from "../services/inventory-transaction.schema";
+
 import type { InventoryTransaction } from "../types";
 
 interface InventoryTransactionFormDialogProps {
@@ -38,8 +43,10 @@ export function InventoryTransactionFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: ingredient, supplier, performedBy
 
+
     const createMutation = useCreateInventoryTransaction();
     const updateMutation = useUpdateInventoryTransaction();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -87,8 +94,11 @@ export function InventoryTransactionFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: InventoryTransactionFormValues) {
         try {
@@ -97,11 +107,18 @@ export function InventoryTransactionFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật giao dịch kho thành công");
+
+                toast.success(
+                    "Cập nhật giao dịch kho thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm giao dịch kho thành công");
+
+                toast.success(
+                    "Thêm giao dịch kho thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -118,7 +135,9 @@ export function InventoryTransactionFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật giao dịch kho" : "Thêm giao dịch kho"}
+                        {isEdit
+                            ? "Cập nhật giao dịch kho"
+                            : "Thêm giao dịch kho"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -127,118 +146,99 @@ export function InventoryTransactionFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="inventory-transaction-transactionType">Transaction Type</Label>
-                        <Input
-                            id="inventory-transaction-transactionType"
-                            placeholder="Nhập transaction type"
-                            disabled={isPending}
-                            {...register("transactionType")}
-                        />
-                        {errors.transactionType && (
-                            <p className="text-xs text-destructive">
-                                {errors.transactionType.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="inventory-transaction-quantity">Số lượng</Label>
-                        <Input
-                            id="inventory-transaction-quantity"
-                            type="number"
-                            disabled={isPending}
-                            {...register("quantity", { valueAsNumber: true })}
-                        />
-                        {errors.quantity && (
-                            <p className="text-xs text-destructive">
-                                {errors.quantity.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="inventory-transaction-unitCost">Unit Cost</Label>
-                        <Input
-                            id="inventory-transaction-unitCost"
-                            type="number"
-                            disabled={isPending}
-                            {...register("unitCost", { valueAsNumber: true })}
-                        />
-                        {errors.unitCost && (
-                            <p className="text-xs text-destructive">
-                                {errors.unitCost.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="inventory-transaction-balanceAfter">Balance After</Label>
-                        <Input
-                            id="inventory-transaction-balanceAfter"
-                            type="number"
-                            disabled={isPending}
-                            {...register("balanceAfter", { valueAsNumber: true })}
-                        />
-                        {errors.balanceAfter && (
-                            <p className="text-xs text-destructive">
-                                {errors.balanceAfter.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="inventory-transaction-referenceCode">Reference Code</Label>
-                        <Input
-                            id="inventory-transaction-referenceCode"
-                            placeholder="Nhập reference code"
-                            disabled={isPending}
-                            {...register("referenceCode")}
-                        />
-                        {errors.referenceCode && (
-                            <p className="text-xs text-destructive">
-                                {errors.referenceCode.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="inventory-transaction-transactionDate">Transaction Date</Label>
-                        <Input
-                            id="inventory-transaction-transactionDate"
-                            placeholder="Nhập transaction date"
-                            disabled={isPending}
-                            {...register("transactionDate")}
-                        />
-                        {errors.transactionDate && (
-                            <p className="text-xs text-destructive">
-                                {errors.transactionDate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="inventory-transaction-note">Ghi chú</Label>
-                        <Input
-                            id="inventory-transaction-note"
-                            placeholder="Nhập ghi chú"
-                            disabled={isPending}
-                            {...register("note")}
-                        />
-                        {errors.note && (
-                            <p className="text-xs text-destructive">
-                                {errors.note.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="inventory-transaction-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="inventory-transaction-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="inventory-transaction-transactionType"
+                        name="transactionType"
+                        label="Transaction Type"
+                        type="text"
+                        placeholder="Nhập transaction type"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="inventory-transaction-quantity"
+                                name="quantity"
+                                label="Số lượng"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="inventory-transaction-unitCost"
+                                name="unitCost"
+                                label="Unit Cost"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="inventory-transaction-balanceAfter"
+                                name="balanceAfter"
+                                label="Balance After"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="inventory-transaction-referenceCode"
+                        name="referenceCode"
+                        label="Reference Code"
+                        type="text"
+                        placeholder="Nhập reference code"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="inventory-transaction-transactionDate"
+                        name="transactionDate"
+                        label="Transaction Date"
+                        type="text"
+                        placeholder="Nhập transaction date"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="inventory-transaction-note"
+                        name="note"
+                        label="Ghi chú"
+                        type="text"
+                        placeholder="Nhập ghi chú"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -260,10 +260,15 @@ export function InventoryTransactionFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

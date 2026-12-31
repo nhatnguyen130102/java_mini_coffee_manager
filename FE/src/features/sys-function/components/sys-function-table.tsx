@@ -19,6 +19,7 @@ interface SysFunctionTableProps {
     onDetail: (item: SysFunction) => void;
     onEdit: (item: SysFunction) => void;
     onDelete: (item: SysFunction) => void;
+    className?: string;
 }
 
 export function SysFunctionTable({
@@ -34,6 +35,7 @@ export function SysFunctionTable({
     onDetail,
     onEdit,
     onDelete,
+    className,
 }: SysFunctionTableProps) {
     const columns = useMemo(
         () =>
@@ -47,7 +49,7 @@ export function SysFunctionTable({
 
     return (
         <DataTable
-            className="[&_[data-slot=table-container]]:max-h-[650px]"
+            className={className}
             columns={columns}
             data={items}
             pagination={pagination}

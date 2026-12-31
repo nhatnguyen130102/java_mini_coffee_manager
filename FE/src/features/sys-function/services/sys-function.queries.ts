@@ -11,7 +11,9 @@ export const sysFunctionKeys = {
     detail: (id: number) => [...sysFunctionKeys.details(), id] as const,
 };
 
-export function useIdxSysFunctionModule(params: SysFunctionQueryParams) {
+const DEFAULT_SYS_FUNCTION_QUERY: SysFunctionQueryParams = { page: 1, pageSize: 100 };
+
+export function useIdxSysFunctionModule(params: SysFunctionQueryParams = DEFAULT_SYS_FUNCTION_QUERY) {
     return useQuery({
         queryKey: sysFunctionKeys.list(params),
         queryFn: () => sysFunctionApi.getAll(params),

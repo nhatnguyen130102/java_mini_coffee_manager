@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateAttendanceRecord,
     useUpdateAttendanceRecord,
 } from "../services/attendance-record.mutations";
+
 import {
     attendanceRecordSchema,
     type AttendanceRecordFormValues,
 } from "../services/attendance-record.schema";
+
 import type { AttendanceRecord } from "../types";
 
 interface AttendanceRecordFormDialogProps {
@@ -38,8 +43,10 @@ export function AttendanceRecordFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: employee, schedule
 
+
     const createMutation = useCreateAttendanceRecord();
     const updateMutation = useUpdateAttendanceRecord();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -89,8 +96,11 @@ export function AttendanceRecordFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: AttendanceRecordFormValues) {
         try {
@@ -99,11 +109,18 @@ export function AttendanceRecordFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật chấm công thành công");
+
+                toast.success(
+                    "Cập nhật chấm công thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm chấm công thành công");
+
+                toast.success(
+                    "Thêm chấm công thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -120,7 +137,9 @@ export function AttendanceRecordFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật chấm công" : "Thêm chấm công"}
+                        {isEdit
+                            ? "Cập nhật chấm công"
+                            : "Thêm chấm công"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -129,132 +148,108 @@ export function AttendanceRecordFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-workDate">Work Date</Label>
-                        <Input
-                            id="attendance-record-workDate"
-                            type="date"
-                            disabled={isPending}
-                            {...register("workDate")}
-                        />
-                        {errors.workDate && (
-                            <p className="text-xs text-destructive">
-                                {errors.workDate.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-checkInTime">Check In Time</Label>
-                        <Input
-                            id="attendance-record-checkInTime"
-                            placeholder="Nhập check in time"
-                            disabled={isPending}
-                            {...register("checkInTime")}
-                        />
-                        {errors.checkInTime && (
-                            <p className="text-xs text-destructive">
-                                {errors.checkInTime.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-checkOutTime">Check Out Time</Label>
-                        <Input
-                            id="attendance-record-checkOutTime"
-                            placeholder="Nhập check out time"
-                            disabled={isPending}
-                            {...register("checkOutTime")}
-                        />
-                        {errors.checkOutTime && (
-                            <p className="text-xs text-destructive">
-                                {errors.checkOutTime.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-lateMinutes">Late Minutes</Label>
-                        <Input
-                            id="attendance-record-lateMinutes"
-                            type="number"
-                            disabled={isPending}
-                            {...register("lateMinutes", { valueAsNumber: true })}
-                        />
-                        {errors.lateMinutes && (
-                            <p className="text-xs text-destructive">
-                                {errors.lateMinutes.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-earlyLeaveMinutes">Early Leave Minutes</Label>
-                        <Input
-                            id="attendance-record-earlyLeaveMinutes"
-                            type="number"
-                            disabled={isPending}
-                            {...register("earlyLeaveMinutes", { valueAsNumber: true })}
-                        />
-                        {errors.earlyLeaveMinutes && (
-                            <p className="text-xs text-destructive">
-                                {errors.earlyLeaveMinutes.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-overtimeHours">Overtime Hours</Label>
-                        <Input
-                            id="attendance-record-overtimeHours"
-                            type="number"
-                            disabled={isPending}
-                            {...register("overtimeHours", { valueAsNumber: true })}
-                        />
-                        {errors.overtimeHours && (
-                            <p className="text-xs text-destructive">
-                                {errors.overtimeHours.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-status">Trạng thái</Label>
-                        <Input
-                            id="attendance-record-status"
-                            placeholder="Nhập trạng thái"
-                            disabled={isPending}
-                            {...register("status")}
-                        />
-                        {errors.status && (
-                            <p className="text-xs text-destructive">
-                                {errors.status.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="attendance-record-note">Ghi chú</Label>
-                        <Input
-                            id="attendance-record-note"
-                            placeholder="Nhập ghi chú"
-                            disabled={isPending}
-                            {...register("note")}
-                        />
-                        {errors.note && (
-                            <p className="text-xs text-destructive">
-                                {errors.note.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="attendance-record-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="attendance-record-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="attendance-record-workDate"
+                        name="workDate"
+                        label="Work Date"
+                        type="date"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="attendance-record-checkInTime"
+                        name="checkInTime"
+                        label="Check In Time"
+                        type="text"
+                        placeholder="Nhập check in time"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="attendance-record-checkOutTime"
+                        name="checkOutTime"
+                        label="Check Out Time"
+                        type="text"
+                        placeholder="Nhập check out time"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="attendance-record-lateMinutes"
+                                name="lateMinutes"
+                                label="Late Minutes"
+                                type="number"
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="attendance-record-earlyLeaveMinutes"
+                                name="earlyLeaveMinutes"
+                                label="Early Leave Minutes"
+                                type="number"
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="attendance-record-overtimeHours"
+                                name="overtimeHours"
+                                label="Overtime Hours"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="attendance-record-status"
+                        name="status"
+                        label="Trạng thái"
+                        type="text"
+                        placeholder="Nhập trạng thái"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="attendance-record-note"
+                        name="note"
+                        label="Ghi chú"
+                        type="text"
+                        placeholder="Nhập ghi chú"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -276,10 +271,15 @@ export function AttendanceRecordFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

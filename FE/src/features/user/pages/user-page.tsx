@@ -8,14 +8,13 @@ import {
     type ToolbarFilterConfig,
     type ToolbarOption,
 } from "@/components/ui/data-table";
-import { useRoles } from "@/features/role";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DEFAULT_PAGINATION } from "@/types/pagination.types";
-import { DeleteUserDialog } from "../components/delete-user-dialog";
+import { UserDeleteDialog } from "../components/user-delete-dialog";
 import { UserDetailDialog } from "../components/user-detail-dialog";
 import { UserFormDialog } from "../components/user-form-dialog";
-import { UsersTable } from "../components/users-table";
-import { useUsers } from "../services/users.queries";
+import { UserTable } from "../components/user-table";
+import { useUsers } from "../services/user.queries";
 import type {
     User,
     UserActiveFilter,
@@ -24,10 +23,12 @@ import type {
 } from "../types";
 
 const SEARCH_FIELDS: ToolbarOption[] = [
-    { value: "fullName", label: "Họ tên" },
     { value: "username", label: "Tên đăng nhập" },
     { value: "email", label: "Email" },
     { value: "phoneNumber", label: "Số điện thoại" },
+    { value: "fullName", label: "Họ tên" },
+    { value: "address", label: "Địa chỉ" },
+    { value: "status", label: "Trạng thái" },
 ];
 
 const ACTIVE_OPTIONS: ToolbarOption[] = [
@@ -37,44 +38,23 @@ const ACTIVE_OPTIONS: ToolbarOption[] = [
 
 const DEFAULT_PAGE_SIZE = 10;
 
-export default function UsersPage() {
-    // Pagination state (1-based, khớp BE PaginationUtils)
+export default function UserPage() {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
-    // Filter state
-    const [searchField, setSearchField] = useState<UserSearchField>("fullName");
+    const [searchField, setSearchField] =
+        useState<UserSearchField>("username");
     const [searchText, setSearchText] = useState("");
-    const [roleFilter, setRoleFilter] = useState<string>("all");
     const [activeFilter, setActiveFilter] = useState<UserActiveFilter>("all");
     const [sorting, setSorting] = useState<SortingState>([]);
 
     const debouncedSearch = useDebounce(searchText, 350);
 
-    // Dialog state
     const [formOpen, setFormOpen] = useState(false);
-    const [editingUser, setEditingUser] = useState<User | null>(null);
-    const [detailUserId, setDetailUserId] = useState<number | null>(null);
-    const [deletingUser, setDeletingUser] = useState<User | null>(null);
+    const [editingItem, setEditingItem] = useState<User | null>(null);
+    const [detailItemId, setDetailItemId] = useState<number | null>(null);
+    const [deletingItem, setDeletingItem] = useState<User | null>(null);
 
-    // Load danh sách vai trò từ API cho filter dropdown
-    const { data: rolesData } = useRoles({ page: 1, pageSize: 100 });
-
-    const roles = useMemo(
-        () => rolesData?.items ?? [],
-        [rolesData]
-    );
-
-    const roleOptions = useMemo<ToolbarOption[]>(
-        () =>
-            roles.map((role) => ({
-                value: String(role.id),
-                label: role.name,
-            })),
-        [roles]
-    );
-
-    // Build query params khớp BE UserFilter
     const queryParams = useMemo<UserQueryParams>(() => {
         const params: UserQueryParams = {
             page,
@@ -84,13 +64,6 @@ export default function UsersPage() {
         const trimmed = debouncedSearch.trim();
         if (trimmed) {
             params[searchField] = trimmed;
-        }
-
-        if (roleFilter !== "all") {
-            const roleId = Number(roleFilter);
-            if (Number.isFinite(roleId) && roleId > 0) {
-                params.roleId = roleId;
-            }
         }
 
         if (activeFilter !== "all") {
@@ -104,12 +77,12 @@ export default function UsersPage() {
         }
 
         return params;
-    }, [page, pageSize, searchField, debouncedSearch, roleFilter, activeFilter, sorting]);
+    }, [page, pageSize, searchField, debouncedSearch, activeFilter, sorting]);
 
     const { data, isLoading, isFetching, isError, error, refetch } =
         useUsers(queryParams);
 
-    const users = data?.items ?? [];
+    const items = data?.items ?? [];
     const pagination = data?.pagination ?? {
         ...DEFAULT_PAGINATION,
         page,
@@ -126,11 +99,6 @@ export default function UsersPage() {
         setPage(1);
     }, []);
 
-    const handleRoleFilterChange = useCallback((value: string) => {
-        setRoleFilter(value);
-        setPage(1);
-    }, []);
-
     const handleActiveFilterChange = useCallback((value: string) => {
         setActiveFilter(value as UserActiveFilter);
         setPage(1);
@@ -142,9 +110,8 @@ export default function UsersPage() {
     }, []);
 
     const handleResetFilters = useCallback(() => {
-        setSearchField("fullName");
+        setSearchField("username");
         setSearchText("");
-        setRoleFilter("all");
         setActiveFilter("all");
         setSorting([]);
         setPage(1);
@@ -153,13 +120,6 @@ export default function UsersPage() {
     const toolbarFilters = useMemo<ToolbarFilterConfig[]>(
         () => [
             {
-                key: "roleId",
-                allLabel: "Tất cả vai trò",
-                value: roleFilter,
-                options: roleOptions,
-                onChange: handleRoleFilterChange,
-            },
-            {
                 key: "active",
                 allLabel: "Tất cả trạng thái",
                 value: activeFilter,
@@ -167,13 +127,7 @@ export default function UsersPage() {
                 onChange: handleActiveFilterChange,
             },
         ],
-        [
-            roleFilter,
-            roleOptions,
-            activeFilter,
-            handleRoleFilterChange,
-            handleActiveFilterChange,
-        ]
+        [activeFilter, handleActiveFilterChange]
     );
 
     const handlePageChange = useCallback((nextPage: number) => {
@@ -186,40 +140,38 @@ export default function UsersPage() {
     }, []);
 
     const handleCreate = useCallback(() => {
-        setEditingUser(null);
+        setEditingItem(null);
         setFormOpen(true);
     }, []);
 
-    const handleEdit = useCallback((user: User) => {
-        setEditingUser(user);
+    const handleEdit = useCallback((item: User) => {
+        setEditingItem(item);
         setFormOpen(true);
     }, []);
 
-    const handleDetail = useCallback((user: User) => {
-        setDetailUserId(user.id);
+    const handleDetail = useCallback((item: User) => {
+        setDetailItemId(item.id);
     }, []);
 
-    const handleDelete = useCallback((user: User) => {
-        setDeletingUser(user);
+    const handleDelete = useCallback((item: User) => {
+        setDeletingItem(item);
     }, []);
 
     const handleDeleted = useCallback(() => {
-        // Nếu xóa bản ghi cuối cùng ở trang > 1, lùi về trang trước
-        if (users.length === 1 && page > 1) {
+        if (items.length === 1 && page > 1) {
             setPage((prev) => Math.max(prev - 1, 1));
         }
-    }, [users.length, page]);
+    }, [items.length, page]);
 
     return (
         <div className="space-y-4">
-            {/* Header */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">
                         Quản lý người dùng
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        Xem, tìm kiếm, thêm mới, cập nhật và khóa tài khoản.
+                        Xem, tìm kiếm, thêm mới, cập nhật và xóa người dùng.
                     </p>
                 </div>
 
@@ -229,7 +181,6 @@ export default function UsersPage() {
                 </Button>
             </div>
 
-            {/* Toolbar: Search + Filters (dùng chung DataTableToolbar) */}
             <DataTableToolbar
                 searchFields={SEARCH_FIELDS}
                 searchField={searchField}
@@ -240,7 +191,6 @@ export default function UsersPage() {
                 onResetFilters={handleResetFilters}
             />
 
-            {/* Content */}
             {isError ? (
                 <div className="flex flex-col items-start gap-3 rounded-md border border-destructive/40 bg-destructive/10 p-4">
                     <p className="text-sm text-destructive">
@@ -258,9 +208,9 @@ export default function UsersPage() {
                     </Button>
                 </div>
             ) : (
-                <UsersTable
+                <UserTable
                     className="[&_[data-slot=table-container]]:max-h-[650px]"
-                    users={users}
+                    items={items}
                     pagination={pagination}
                     isLoading={isLoading}
                     isFetching={isFetching}
@@ -274,23 +224,20 @@ export default function UsersPage() {
                 />
             )}
 
-            {/* Create / Edit */}
             <UserFormDialog
                 open={formOpen}
                 onOpenChange={setFormOpen}
-                user={editingUser}
+                item={editingItem}
             />
 
-            {/* Detail */}
             <UserDetailDialog
-                userId={detailUserId}
-                onClose={() => setDetailUserId(null)}
+                itemId={detailItemId}
+                onClose={() => setDetailItemId(null)}
             />
 
-            {/* Delete */}
-            <DeleteUserDialog
-                user={deletingUser}
-                onClose={() => setDeletingUser(null)}
+            <UserDeleteDialog
+                item={deletingItem}
+                onClose={() => setDeletingItem(null)}
                 onDeleted={handleDeleted}
             />
         </div>

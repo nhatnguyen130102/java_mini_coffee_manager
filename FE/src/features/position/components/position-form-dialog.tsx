@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreatePosition,
     useUpdatePosition,
 } from "../services/position.mutations";
+
 import {
     positionSchema,
     type PositionFormValues,
 } from "../services/position.schema";
+
 import type { Position } from "../types";
 
 interface PositionFormDialogProps {
@@ -36,8 +41,10 @@ export function PositionFormDialog({
     item,
 }: PositionFormDialogProps) {
     const isEdit = Boolean(item);
+
     const createMutation = useCreatePosition();
     const updateMutation = useUpdatePosition();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -77,8 +84,11 @@ export function PositionFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: PositionFormValues) {
         try {
@@ -87,11 +97,18 @@ export function PositionFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật chức vụ thành công");
+
+                toast.success(
+                    "Cập nhật chức vụ thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm chức vụ thành công");
+
+                toast.success(
+                    "Thêm chức vụ thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -108,7 +125,9 @@ export function PositionFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật chức vụ" : "Thêm chức vụ"}
+                        {isEdit
+                            ? "Cập nhật chức vụ"
+                            : "Thêm chức vụ"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -117,62 +136,53 @@ export function PositionFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="position-name">Tên</Label>
-                        <Input
-                            id="position-name"
-                            placeholder="Nhập tên"
-                            disabled={isPending}
-                            {...register("name")}
-                        />
-                        {errors.name && (
-                            <p className="text-xs text-destructive">
-                                {errors.name.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="position-baseSalary">Base Salary</Label>
-                        <Input
-                            id="position-baseSalary"
-                            type="number"
-                            disabled={isPending}
-                            {...register("baseSalary", { valueAsNumber: true })}
-                        />
-                        {errors.baseSalary && (
-                            <p className="text-xs text-destructive">
-                                {errors.baseSalary.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="position-description">Mô tả</Label>
-                        <Input
-                            id="position-description"
-                            placeholder="Nhập mô tả"
-                            disabled={isPending}
-                            {...register("description")}
-                        />
-                        {errors.description && (
-                            <p className="text-xs text-destructive">
-                                {errors.description.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="position-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="position-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="position-name"
+                        name="name"
+                        label="Tên"
+                        type="text"
+                        placeholder="Nhập tên"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="position-baseSalary"
+                                name="baseSalary"
+                                label="Base Salary"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="position-description"
+                        name="description"
+                        label="Mô tả"
+                        type="text"
+                        placeholder="Nhập mô tả"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -194,10 +204,15 @@ export function PositionFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

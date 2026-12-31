@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateOrder,
     useUpdateOrder,
 } from "../services/order.mutations";
+
 import {
     orderSchema,
     type OrderFormValues,
 } from "../services/order.schema";
+
 import type { Order } from "../types";
 
 interface OrderFormDialogProps {
@@ -38,8 +43,10 @@ export function OrderFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: cashier
 
+
     const createMutation = useCreateOrder();
     const updateMutation = useUpdateOrder();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -91,8 +98,11 @@ export function OrderFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: OrderFormValues) {
         try {
@@ -101,11 +111,18 @@ export function OrderFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật đơn hàng thành công");
+
+                toast.success(
+                    "Cập nhật đơn hàng thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm đơn hàng thành công");
+
+                toast.success(
+                    "Thêm đơn hàng thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -122,7 +139,9 @@ export function OrderFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật đơn hàng" : "Thêm đơn hàng"}
+                        {isEdit
+                            ? "Cập nhật đơn hàng"
+                            : "Thêm đơn hàng"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -131,146 +150,122 @@ export function OrderFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="order-orderTime">Order Time</Label>
-                        <Input
-                            id="order-orderTime"
-                            placeholder="Nhập order time"
-                            disabled={isPending}
-                            {...register("orderTime")}
-                        />
-                        {errors.orderTime && (
-                            <p className="text-xs text-destructive">
-                                {errors.orderTime.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-tableNumber">Table Number</Label>
-                        <Input
-                            id="order-tableNumber"
-                            placeholder="Nhập table number"
-                            disabled={isPending}
-                            {...register("tableNumber")}
-                        />
-                        {errors.tableNumber && (
-                            <p className="text-xs text-destructive">
-                                {errors.tableNumber.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-orderType">Order Type</Label>
-                        <Input
-                            id="order-orderType"
-                            placeholder="Nhập order type"
-                            disabled={isPending}
-                            {...register("orderType")}
-                        />
-                        {errors.orderType && (
-                            <p className="text-xs text-destructive">
-                                {errors.orderType.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-subtotal">Subtotal</Label>
-                        <Input
-                            id="order-subtotal"
-                            type="number"
-                            disabled={isPending}
-                            {...register("subtotal", { valueAsNumber: true })}
-                        />
-                        {errors.subtotal && (
-                            <p className="text-xs text-destructive">
-                                {errors.subtotal.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-discountAmount">Discount Amount</Label>
-                        <Input
-                            id="order-discountAmount"
-                            type="number"
-                            disabled={isPending}
-                            {...register("discountAmount", { valueAsNumber: true })}
-                        />
-                        {errors.discountAmount && (
-                            <p className="text-xs text-destructive">
-                                {errors.discountAmount.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-taxAmount">Tax Amount</Label>
-                        <Input
-                            id="order-taxAmount"
-                            type="number"
-                            disabled={isPending}
-                            {...register("taxAmount", { valueAsNumber: true })}
-                        />
-                        {errors.taxAmount && (
-                            <p className="text-xs text-destructive">
-                                {errors.taxAmount.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-totalAmount">Tổng tiền</Label>
-                        <Input
-                            id="order-totalAmount"
-                            type="number"
-                            disabled={isPending}
-                            {...register("totalAmount", { valueAsNumber: true })}
-                        />
-                        {errors.totalAmount && (
-                            <p className="text-xs text-destructive">
-                                {errors.totalAmount.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-status">Trạng thái</Label>
-                        <Input
-                            id="order-status"
-                            placeholder="Nhập trạng thái"
-                            disabled={isPending}
-                            {...register("status")}
-                        />
-                        {errors.status && (
-                            <p className="text-xs text-destructive">
-                                {errors.status.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="order-note">Ghi chú</Label>
-                        <Input
-                            id="order-note"
-                            placeholder="Nhập ghi chú"
-                            disabled={isPending}
-                            {...register("note")}
-                        />
-                        {errors.note && (
-                            <p className="text-xs text-destructive">
-                                {errors.note.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="order-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="order-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="order-orderTime"
+                        name="orderTime"
+                        label="Order Time"
+                        type="text"
+                        placeholder="Nhập order time"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="order-tableNumber"
+                        name="tableNumber"
+                        label="Table Number"
+                        type="text"
+                        placeholder="Nhập table number"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="order-orderType"
+                        name="orderType"
+                        label="Order Type"
+                        type="text"
+                        placeholder="Nhập order type"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="order-subtotal"
+                                name="subtotal"
+                                label="Subtotal"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="order-discountAmount"
+                                name="discountAmount"
+                                label="Discount Amount"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="order-taxAmount"
+                                name="taxAmount"
+                                label="Tax Amount"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="order-totalAmount"
+                                name="totalAmount"
+                                label="Tổng tiền"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="order-status"
+                        name="status"
+                        label="Trạng thái"
+                        type="text"
+                        placeholder="Nhập trạng thái"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="order-note"
+                        name="note"
+                        label="Ghi chú"
+                        type="text"
+                        placeholder="Nhập ghi chú"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -292,10 +287,15 @@ export function OrderFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

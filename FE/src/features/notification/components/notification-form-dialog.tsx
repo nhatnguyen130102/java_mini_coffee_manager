@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreateNotification,
     useUpdateNotification,
 } from "../services/notification.mutations";
+
 import {
     notificationSchema,
     type NotificationFormValues,
 } from "../services/notification.schema";
+
 import type { Notification } from "../types";
 
 interface NotificationFormDialogProps {
@@ -36,8 +41,10 @@ export function NotificationFormDialog({
     item,
 }: NotificationFormDialogProps) {
     const isEdit = Boolean(item);
+
     const createMutation = useCreateNotification();
     const updateMutation = useUpdateNotification();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -81,8 +88,11 @@ export function NotificationFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: NotificationFormValues) {
         try {
@@ -91,11 +101,18 @@ export function NotificationFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật thông báo thành công");
+
+                toast.success(
+                    "Cập nhật thông báo thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm thông báo thành công");
+
+                toast.success(
+                    "Thêm thông báo thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -112,7 +129,9 @@ export function NotificationFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật thông báo" : "Thêm thông báo"}
+                        {isEdit
+                            ? "Cập nhật thông báo"
+                            : "Thêm thông báo"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -121,90 +140,76 @@ export function NotificationFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="notification-title">Tiêu đề</Label>
-                        <Input
-                            id="notification-title"
-                            placeholder="Nhập tiêu đề"
-                            disabled={isPending}
-                            {...register("title")}
-                        />
-                        {errors.title && (
-                            <p className="text-xs text-destructive">
-                                {errors.title.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="notification-content">Nội dung</Label>
-                        <Input
-                            id="notification-content"
-                            placeholder="Nhập nội dung"
-                            disabled={isPending}
-                            {...register("content")}
-                        />
-                        {errors.content && (
-                            <p className="text-xs text-destructive">
-                                {errors.content.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="notification-type">Loại</Label>
-                        <Input
-                            id="notification-type"
-                            placeholder="Nhập loại"
-                            disabled={isPending}
-                            {...register("type")}
-                        />
-                        {errors.type && (
-                            <p className="text-xs text-destructive">
-                                {errors.type.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="notification-referenceId">Reference Id</Label>
-                        <Input
-                            id="notification-referenceId"
-                            type="number"
-                            disabled={isPending}
-                            {...register("referenceId", { valueAsNumber: true })}
-                        />
-                        {errors.referenceId && (
-                            <p className="text-xs text-destructive">
-                                {errors.referenceId.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="notification-publishedAt">Published At</Label>
-                        <Input
-                            id="notification-publishedAt"
-                            placeholder="Nhập published at"
-                            disabled={isPending}
-                            {...register("publishedAt")}
-                        />
-                        {errors.publishedAt && (
-                            <p className="text-xs text-destructive">
-                                {errors.publishedAt.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="notification-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="notification-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                        id="notification-title"
+                        name="title"
+                        label="Tiêu đề"
+                        type="text"
+                        placeholder="Nhập tiêu đề"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="notification-content"
+                        name="content"
+                        label="Nội dung"
+                        type="text"
+                        placeholder="Nhập nội dung"
+                        required={true}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                        id="notification-type"
+                        name="type"
+                        label="Loại"
+                        type="text"
+                        placeholder="Nhập loại"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormInput
+                                id="notification-referenceId"
+                                name="referenceId"
+                                label="Reference Id"
+                                type="number"
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="notification-publishedAt"
+                        name="publishedAt"
+                        label="Published At"
+                        type="text"
+                        placeholder="Nhập published at"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -226,10 +231,15 @@ export function NotificationFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

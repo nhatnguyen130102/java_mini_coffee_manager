@@ -37,6 +37,14 @@ export const sysFunctionDetailConfig: EntityDetailConfig<SysFunction> = {
                     label: "Public Api",
                     type: "boolean",
                 },
+                {
+                    key: "controllerName",
+                    label: "Controller Name",
+                },
+                {
+                    key: "methodName",
+                    label: "Method Name",
+                },
             ],
         },
         {

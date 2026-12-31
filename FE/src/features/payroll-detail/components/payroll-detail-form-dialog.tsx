@@ -5,23 +5,28 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
+import { FormInput } from "@/components/shared/form-input";
+import { FormSelect } from "@/components/shared/form-input-select";
+import { FormCheckbox } from "@/components/shared/form-checkbox";
+
+
 import {
     useCreatePayrollDetail,
     useUpdatePayrollDetail,
 } from "../services/payroll-detail.mutations";
+
 import {
     payrollDetailSchema,
     type PayrollDetailFormValues,
 } from "../services/payroll-detail.schema";
+
 import type { PayrollDetail } from "../types";
 
 interface PayrollDetailFormDialogProps {
@@ -38,8 +43,10 @@ export function PayrollDetailFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: payroll, employee
 
+
     const createMutation = useCreatePayrollDetail();
     const updateMutation = useUpdatePayrollDetail();
+
     const { reset: resetCreateMutation } = createMutation;
     const { reset: resetUpdateMutation } = updateMutation;
 
@@ -95,8 +102,11 @@ export function PayrollDetailFormDialog({
         });
     }, [open, item, reset, resetCreateMutation, resetUpdateMutation]);
 
-    const isPending = createMutation.isPending || updateMutation.isPending;
-    const apiError = createMutation.error ?? updateMutation.error;
+    const isPending =
+        createMutation.isPending || updateMutation.isPending;
+
+    const apiError =
+        createMutation.error ?? updateMutation.error;
 
     async function onSubmit(values: PayrollDetailFormValues) {
         try {
@@ -105,11 +115,18 @@ export function PayrollDetailFormDialog({
                     id: item.id,
                     payload: values,
                 });
-                toast.success("Cập nhật chi tiết bảng lương thành công");
+
+                toast.success(
+                    "Cập nhật chi tiết bảng lương thành công"
+                );
             } else {
                 await createMutation.mutateAsync(values);
-                toast.success("Thêm chi tiết bảng lương thành công");
+
+                toast.success(
+                    "Thêm chi tiết bảng lương thành công"
+                );
             }
+
             onOpenChange(false);
         } catch {
             // Lỗi được hiển thị từ mutation.error
@@ -126,7 +143,9 @@ export function PayrollDetailFormDialog({
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEdit ? "Cập nhật chi tiết bảng lương" : "Thêm chi tiết bảng lương"}
+                        {isEdit
+                            ? "Cập nhật chi tiết bảng lương"
+                            : "Thêm chi tiết bảng lương"}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -135,174 +154,140 @@ export function PayrollDetailFormDialog({
                     className="space-y-4"
                     noValidate
                 >
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-workDays">Work Days</Label>
-                        <Input
-                            id="payroll-detail-workDays"
-                            type="number"
-                            disabled={isPending}
-                            {...register("workDays", { valueAsNumber: true })}
-                        />
-                        {errors.workDays && (
-                            <p className="text-xs text-destructive">
-                                {errors.workDays.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-overtimeHours">Overtime Hours</Label>
-                        <Input
-                            id="payroll-detail-overtimeHours"
-                            type="number"
-                            disabled={isPending}
-                            {...register("overtimeHours", { valueAsNumber: true })}
-                        />
-                        {errors.overtimeHours && (
-                            <p className="text-xs text-destructive">
-                                {errors.overtimeHours.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-baseSalary">Base Salary</Label>
-                        <Input
-                            id="payroll-detail-baseSalary"
-                            type="number"
-                            disabled={isPending}
-                            {...register("baseSalary", { valueAsNumber: true })}
-                        />
-                        {errors.baseSalary && (
-                            <p className="text-xs text-destructive">
-                                {errors.baseSalary.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-allowance">Allowance</Label>
-                        <Input
-                            id="payroll-detail-allowance"
-                            type="number"
-                            disabled={isPending}
-                            {...register("allowance", { valueAsNumber: true })}
-                        />
-                        {errors.allowance && (
-                            <p className="text-xs text-destructive">
-                                {errors.allowance.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-overtimePay">Overtime Pay</Label>
-                        <Input
-                            id="payroll-detail-overtimePay"
-                            type="number"
-                            disabled={isPending}
-                            {...register("overtimePay", { valueAsNumber: true })}
-                        />
-                        {errors.overtimePay && (
-                            <p className="text-xs text-destructive">
-                                {errors.overtimePay.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-rewardAmount">Reward Amount</Label>
-                        <Input
-                            id="payroll-detail-rewardAmount"
-                            type="number"
-                            disabled={isPending}
-                            {...register("rewardAmount", { valueAsNumber: true })}
-                        />
-                        {errors.rewardAmount && (
-                            <p className="text-xs text-destructive">
-                                {errors.rewardAmount.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-violationDeduction">Violation Deduction</Label>
-                        <Input
-                            id="payroll-detail-violationDeduction"
-                            type="number"
-                            disabled={isPending}
-                            {...register("violationDeduction", { valueAsNumber: true })}
-                        />
-                        {errors.violationDeduction && (
-                            <p className="text-xs text-destructive">
-                                {errors.violationDeduction.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-insuranceDeduction">Insurance Deduction</Label>
-                        <Input
-                            id="payroll-detail-insuranceDeduction"
-                            type="number"
-                            disabled={isPending}
-                            {...register("insuranceDeduction", { valueAsNumber: true })}
-                        />
-                        {errors.insuranceDeduction && (
-                            <p className="text-xs text-destructive">
-                                {errors.insuranceDeduction.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-grossSalary">Gross Salary</Label>
-                        <Input
-                            id="payroll-detail-grossSalary"
-                            type="number"
-                            disabled={isPending}
-                            {...register("grossSalary", { valueAsNumber: true })}
-                        />
-                        {errors.grossSalary && (
-                            <p className="text-xs text-destructive">
-                                {errors.grossSalary.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-netSalary">Net Salary</Label>
-                        <Input
-                            id="payroll-detail-netSalary"
-                            type="number"
-                            disabled={isPending}
-                            {...register("netSalary", { valueAsNumber: true })}
-                        />
-                        {errors.netSalary && (
-                            <p className="text-xs text-destructive">
-                                {errors.netSalary.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="payroll-detail-note">Ghi chú</Label>
-                        <Input
-                            id="payroll-detail-note"
-                            placeholder="Nhập ghi chú"
-                            disabled={isPending}
-                            {...register("note")}
-                        />
-                        {errors.note && (
-                            <p className="text-xs text-destructive">
-                                {errors.note.message}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="payroll-detail-active"
-                            checked={isActive}
-                            disabled={isPending}
-                            onCheckedChange={(checked) =>
-                                setValue("active", checked === true, {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                })
-                            }
-                        />
-                        <Label htmlFor="payroll-detail-active">Đang hoạt động</Label>
-                    </div>
+                    <FormInput
+                                id="payroll-detail-workDays"
+                                name="workDays"
+                                label="Work Days"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-overtimeHours"
+                                name="overtimeHours"
+                                label="Overtime Hours"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-baseSalary"
+                                name="baseSalary"
+                                label="Base Salary"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-allowance"
+                                name="allowance"
+                                label="Allowance"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-overtimePay"
+                                name="overtimePay"
+                                label="Overtime Pay"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-rewardAmount"
+                                name="rewardAmount"
+                                label="Reward Amount"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-violationDeduction"
+                                name="violationDeduction"
+                                label="Violation Deduction"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-insuranceDeduction"
+                                name="insuranceDeduction"
+                                label="Insurance Deduction"
+                                isCurrency={true}
+                                required={false}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-grossSalary"
+                                name="grossSalary"
+                                label="Gross Salary"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                                id="payroll-detail-netSalary"
+                                name="netSalary"
+                                label="Net Salary"
+                                isCurrency={true}
+                                required={true}
+                                disabled={isPending}
+                                register={register}
+                                control={control}
+                                errors={errors}
+                            />
+                    <FormInput
+                        id="payroll-detail-note"
+                        name="note"
+                        label="Ghi chú"
+                        type="text"
+                        placeholder="Nhập ghi chú"
+                        required={false}
+                        disabled={isPending}
+                        register={register}
+                        errors={errors}
+                        control={control}
+                    />
+                    <FormCheckbox
+                        name="active"
+                        label="Đang hoạt động"
+                        checked={isActive}
+                        disabled={isPending}
+                        onCheckedChange={(checked) =>
+                            setValue("active", checked === true, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            })
+                        }
+                    />
 
                     {apiError && (
                         <p
@@ -324,10 +309,15 @@ export function PayrollDetailFormDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+
+                        <Button
+                            type="submit"
+                            disabled={isPending}
+                        >
                             {isPending && (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             )}
+
                             {isPending
                                 ? "Đang lưu..."
                                 : isEdit

@@ -11,7 +11,9 @@ export const supplierKeys = {
     detail: (id: number) => [...supplierKeys.details(), id] as const,
 };
 
-export function useSuppliers(params: SupplierQueryParams) {
+const DEFAULT_SUPPLIER_QUERY: SupplierQueryParams = { page: 1, pageSize: 100 };
+
+export function useSuppliers(params: SupplierQueryParams = DEFAULT_SUPPLIER_QUERY) {
     return useQuery({
         queryKey: supplierKeys.list(params),
         queryFn: () => supplierApi.getAll(params),

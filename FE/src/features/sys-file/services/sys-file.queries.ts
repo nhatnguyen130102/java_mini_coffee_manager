@@ -11,7 +11,9 @@ export const sysFileKeys = {
     detail: (id: number) => [...sysFileKeys.details(), id] as const,
 };
 
-export function useIdxSysFileName(params: SysFileQueryParams) {
+const DEFAULT_SYS_FILE_QUERY: SysFileQueryParams = { page: 1, pageSize: 100 };
+
+export function useIdxSysFileName(params: SysFileQueryParams = DEFAULT_SYS_FILE_QUERY) {
     return useQuery({
         queryKey: sysFileKeys.list(params),
         queryFn: () => sysFileApi.getAll(params),

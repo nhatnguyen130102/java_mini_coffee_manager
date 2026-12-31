@@ -1,0 +1,20 @@
+package com.example.demo.viewModel.salaryStructureVM;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class SalaryStructureUpdateVM {
+    private Long employeeId;
+    private BigDecimal baseSalary;
+    private BigDecimal hourlyRate;
+    private BigDecimal overtimeRate;
+    private BigDecimal allowance;
+    private BigDecimal insuranceDeduction;
+    private LocalDate effectiveFrom;
+    private LocalDate effectiveTo;
+}

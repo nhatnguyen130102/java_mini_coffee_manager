@@ -1,67 +1,95 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "dark" | "light" | "system";
+export type ColorMode = "light" | "dark" | "system";
+export type ColorTheme = "coffee" | "matcha" | "terracotta" | "navy" | "burgundy";
 
-interface ThemeProviderState {
-    theme: Theme;
-    setTheme: (theme: Theme) => void;
+export const COLOR_THEMES: {
+    id: ColorTheme;
+    label: string;
+    swatch: string;
+}[] = [
+        { id: "coffee", label: "Coffee & Cream", swatch: "#7c4a2d" },
+        { id: "matcha", label: "Matcha & Cream", swatch: "#2f5d3a" },
+        { id: "terracotta", label: "Slate & Terracotta", swatch: "#b5533c" },
+        { id: "navy", label: "Midnight & Sand", swatch: "#1e3a5f" },
+        { id: "burgundy", label: "Burgundy & Charcoal", swatch: "#6e1d2c" },
+    ];
+
+interface ThemeContextValue {
+    mode: ColorMode;
+    setMode: (mode: ColorMode) => void;
+    colorTheme: ColorTheme;
+    setColorTheme: (theme: ColorTheme) => void;
 }
 
-const ThemeProviderContext = createContext<ThemeProviderState | undefined>(
-    undefined
-);
+const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+
+const MODE_STORAGE_KEY = "coffee-color-mode";
+const THEME_STORAGE_KEY = "coffee-color-theme";
 
 export function ThemeProvider({
     children,
-    defaultTheme = "system",
-    storageKey = "coffee-theme",
+    defaultMode = "system",
+    defaultColorTheme = "coffee",
 }: {
     children: React.ReactNode;
-    defaultTheme?: Theme;
-    storageKey?: string;
+    defaultMode?: ColorMode;
+    defaultColorTheme?: ColorTheme;
 }) {
-    const [theme, setTheme] = useState<Theme>(
-        () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+    const [mode, setModeState] = useState<ColorMode>(
+        () => (localStorage.getItem(MODE_STORAGE_KEY) as ColorMode) || defaultMode
     );
+    const [colorTheme, setColorThemeState] = useState<ColorTheme>(
+        () =>
+            (localStorage.getItem(THEME_STORAGE_KEY) as ColorTheme) || defaultColorTheme
+    );
+
+    useEffect(() => {
+        const root = document.documentElement;
+        root.dataset.theme = colorTheme;
+    }, [colorTheme]);
 
     useEffect(() => {
         const root = document.documentElement;
         const media = window.matchMedia("(prefers-color-scheme: dark)");
 
-        const applyTheme = () => {
-            root.classList.remove("light", "dark");
-            const resolved =
-                theme === "system" ? (media.matches ? "dark" : "light") : theme;
-            root.classList.add(resolved);
+        const applyMode = () => {
+            const isDark =
+                mode === "dark" || (mode === "system" && media.matches);
+            root.classList.toggle("dark", isDark);
         };
 
-        applyTheme();
+        applyMode();
 
-        if (theme === "system") {
-            media.addEventListener("change", applyTheme);
-            return () => media.removeEventListener("change", applyTheme);
+        if (mode === "system") {
+            media.addEventListener("change", applyMode);
+            return () => media.removeEventListener("change", applyMode);
         }
-    }, [theme]);
+    }, [mode]);
 
-    const value = {
-        theme,
-        setTheme: (newTheme: Theme) => {
-            localStorage.setItem(storageKey, newTheme);
-            setTheme(newTheme);
-        },
+    const setMode = (next: ColorMode) => {
+        localStorage.setItem(MODE_STORAGE_KEY, next);
+        setModeState(next);
+    };
+
+    const setColorTheme = (next: ColorTheme) => {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+        setColorThemeState(next);
     };
 
     return (
-        <ThemeProviderContext.Provider value={value}>
+        <ThemeContext.Provider
+            value={{ mode, setMode, colorTheme, setColorTheme }}
+        >
             {children}
-        </ThemeProviderContext.Provider>
+        </ThemeContext.Provider>
     );
 }
 
 export function useTheme() {
-    const context = useContext(ThemeProviderContext);
-    if (!context) {
+    const ctx = useContext(ThemeContext);
+    if (!ctx) {
         throw new Error("useTheme phải được dùng bên trong ThemeProvider");
     }
-    return context;
+    return ctx;
 }

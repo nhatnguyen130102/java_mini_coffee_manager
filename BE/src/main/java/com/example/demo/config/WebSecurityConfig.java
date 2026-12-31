@@ -77,11 +77,12 @@ public class WebSecurityConfig {
                                                                 "/v3/api-docs/**")
                                                 .permitAll()
 
-                                                // 2. Cho phép đăng nhập và đăng ký
+                                                // 2. Cho phép đăng nhập, đăng ký và làm mới token
                                                 .requestMatchers(
                                                                 HttpMethod.POST,
                                                                 "/admin/api/auth/login",
-                                                                "/admin/api/auth/register")
+                                                                "/admin/api/auth/register",
+                                                                "/admin/api/auth/refresh")
                                                 .permitAll()
 
                                                 // 3. Các API còn lại phải có JWT hợp lệ

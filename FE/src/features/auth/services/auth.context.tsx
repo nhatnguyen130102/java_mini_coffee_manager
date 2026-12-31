@@ -7,19 +7,32 @@ import {
     type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { isAccessTokenValid, tokenStorage } from "@/lib/token-storage";
+import {
+    isAccessTokenValid,
+    isRefreshTokenValid,
+    tokenStorage,
+} from "@/lib/token-storage";
 import type { AuthResponse, LoginRequest, UserResponse } from "@/types/api.types";
 import { authApi } from "./auth.api";
 
+function hasValidSession(): boolean {
+    return (
+        isAccessTokenValid(tokenStorage.getAccessToken()) ||
+        isRefreshTokenValid(tokenStorage.getRefreshToken())
+    );
+}
+
 function getInitialToken(): string | null {
-    const stored = tokenStorage.getAccessToken();
-    if (!isAccessTokenValid(stored)) {
-        if (stored !== null) {
+    if (!hasValidSession()) {
+        if (
+            tokenStorage.getAccessToken() !== null ||
+            tokenStorage.getRefreshToken() !== null
+        ) {
             tokenStorage.clearAuth();
         }
         return null;
     }
-    return stored;
+    return tokenStorage.getAccessToken();
 }
 
 interface AuthContextValue {
@@ -38,11 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const [token, setToken] = useState<string | null>(() => getInitialToken());
     const [user, setUser] = useState<UserResponse | null>(() =>
-        getInitialToken() ? tokenStorage.getUser() : null
+        hasValidSession() ? tokenStorage.getUser() : null
     );
 
     const setSession = useCallback((auth: AuthResponse) => {
         tokenStorage.setAccessToken(auth.accessToken);
+        if (auth.refreshToken) {
+            tokenStorage.setRefreshToken(auth.refreshToken);
+        }
         if (auth.user) {
             tokenStorage.setUser(auth.user);
         }
@@ -53,9 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const login = useCallback(
         async (payload: LoginRequest) => {
             const auth = await authApi.login(payload);
-
             setSession(auth);
-
             return auth;
         },
         [setSession]
@@ -72,7 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         () => ({
             user,
             token,
-            isAuthenticated: isAccessTokenValid(token),
+            isAuthenticated:
+                isAccessTokenValid(token) ||
+                isRefreshTokenValid(tokenStorage.getRefreshToken()),
             setSession,
             login,
             logout,

@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +30,8 @@ import {
 import type { Product } from "../types";
 import { useUnitDetail, useUnits } from "@/features/unit";
 import { useCategories, useCategoryDetail } from "@/features/category";
+import { ImageUploader } from "@/components/image-uploader/image-uploader";
+import type { ImageUploadValue } from "@/types/file.types";
 
 interface ProductFormDialogProps {
     open: boolean;
@@ -45,6 +47,19 @@ export function ProductFormDialog({
     const isEdit = Boolean(item);
     // TODO: Bổ sung chọn quan hệ cho: category
 
+    const [imageValue, setImageValue] = useState<ImageUploadValue>({
+        file: null,
+        existingFile: null,
+        removed: false,
+    });
+
+    const resetImage = () => {
+        setImageValue({
+            file: null,
+            existingFile: null,
+            removed: false,
+        });
+    };
 
     const createMutation = useCreateProduct();
     const updateMutation = useUpdateProduct();
@@ -121,7 +136,7 @@ export function ProductFormDialog({
     const units = Array.isArray(unitsData)
         ? unitsData
         : unitsData?.items ?? [];
-    
+
     const categories = Array.isArray(categoriesData)
         ? categoriesData
         : categoriesData?.items ?? [];
@@ -212,11 +227,20 @@ export function ProductFormDialog({
         });
     }, [open, item, isEdit, matchedUnitId, matchedCategoryId, reset, resetCreateMutation, resetUpdateMutation]);
 
+    const handleOpenChange = (open: boolean) => {
+        if (!open) {
+            form.reset();
+            resetImage();
+        }
+
+        onOpenChange(open);
+    };
+
     return (
         <Dialog
             open={open}
             onOpenChange={(value) => {
-                if (!isPending) onOpenChange(value);
+                if (!isPending) handleOpenChange(value);
             }}
         >
             <DialogContent className="sm:max-w-lg">
@@ -265,7 +289,7 @@ export function ProductFormDialog({
                         }
                         onRetry={() => refetchUnits()}
                         disabled={isPending || isInitializing}
-                        register={register}
+                        control={control}
                         errors={errors}
                     />
 
@@ -288,7 +312,8 @@ export function ProductFormDialog({
                         }
                         onRetry={() => refetchCategories()}
                         disabled={isPending || isInitializing}
-                        register={register}
+                        control={control}
+
                         errors={errors}
                     />
 
@@ -363,6 +388,13 @@ export function ProductFormDialog({
                         }
                     />
 
+                    <ImageUploader
+                        value={imageValue}
+                        onChange={setImageValue}
+                        defaultAspect="4:3"
+                        maxSizeMB={5}
+                    />
+
                     {apiError && (
                         <p
                             role="alert"
@@ -378,7 +410,7 @@ export function ProductFormDialog({
                         <Button
                             type="button"
                             variant="outline"
-                            onClick={() => onOpenChange(false)}
+                            onClick={() => handleOpenChange(false)}
                             disabled={isPending}
                         >
                             Hủy

@@ -107,6 +107,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         return path.equals("/admin/api/auth/login")
                 || path.equals("/admin/api/auth/register")
+                || path.equals("/admin/api/auth/refresh")
                 || path.equals("/")
                 || path.equals("/index.html")
                 || path.equals("/swagger-ui.html")

@@ -150,7 +150,7 @@ export function DataTableToolbar({
         >
             <div className="flex flex-1 flex-wrap items-center gap-3">
                 {showSearch && (
-                    <div className="flex w-full min-w-[240px] max-w-md flex-1 items-center gap-2">
+                    <div className="flex w-full min-w-[260px] max-w-md flex-1 items-center gap-2">
                         {showSearchFieldSelect && (
                             <Select
                                 items={searchFieldItems}

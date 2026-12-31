@@ -28,6 +28,8 @@ export interface RoleQueryParams {
     active?: boolean;
     name?: string;
     description?: string;
+    sortBy?: string;
+    sortDir?: "asc" | "desc";
 }
 
 export const ACTIONS = [

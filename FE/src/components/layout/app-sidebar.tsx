@@ -62,7 +62,7 @@ export function NavigationGroupItem({
     const GroupIcon = group.icon;
 
     return (
-        <SidebarGroup>
+        <SidebarGroup className="px-4">
             {isCollapsed ? (
                 // Sidebar collapsed: chỉ hiện icon nhóm
                 <SidebarMenu className="flex gap-1">
@@ -107,7 +107,7 @@ export function NavigationGroupItem({
 
                     <CollapsibleContent>
                         <SidebarGroupContent>
-                            <SidebarMenu className="ml-2 border-l pl-2">
+                            <SidebarMenu className="ml-2 border-l pl-3 pr-2">
                                 {group.items.map((item) => {
                                     const active = isRouteActive(
                                         pathname,
@@ -148,19 +148,31 @@ export function AppSidebar({
     const groups = getVisibleNavigation(permissions);
 
     return (
-        <Sidebar collapsible="icon">
+        <Sidebar
+            collapsible="icon"
+            style={{
+                "--sidebar-width": "280px",
+                "--sidebar-width-icon": "64px",
+            } as React.CSSProperties}
+        >
             {/* Header */}
-            <SidebarHeader className="relative border-b">
-                <SidebarMenu>
+            <SidebarHeader className="h-16 shrink-0 border-b px-3 py-2">
+                <SidebarMenu className="flex h-full justify-center">
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             render={<Link to="/dashboard" />}
                             size="lg"
                             tooltip="Coffee Manager"
+                            className="
+        h-12 w-full gap-3 px-2
+        group-data-[collapsible=icon]:!size-10
+        group-data-[collapsible=icon]:!p-1
+    "
                         >
+                            {/* Logo */}
                             <div
                                 className="
-                        flex aspect-square size-8
+                        flex aspect-square size-8 shrink-0
                         items-center justify-center
                         rounded-lg
                         bg-primary text-primary-foreground
@@ -169,23 +181,26 @@ export function AppSidebar({
                                 <Coffee className="size-4" />
                             </div>
 
-                            <div className="grid flex-1 text-left text-sm leading-tight">
+                            {/* Brand text */}
+                            <div
+                                className="
+                        grid min-w-0 flex-1
+                        text-left text-sm leading-tight
+                        group-data-[collapsible=icon]:hidden
+                    "
+                            >
                                 <span className="truncate font-semibold">
                                     Coffee Manager
                                 </span>
 
-                                <span className="truncate text-xs">
+                                <span className="truncate text-xs text-muted-foreground">
                                     Management System
                                 </span>
                             </div>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-
-                {/* Desktop Sidebar Toggle */}
-
             </SidebarHeader>
-
             {/* Navigation */}
             <SidebarContent>
                 {groups.map((group) => (
@@ -197,17 +212,6 @@ export function AppSidebar({
                 ))}
             </SidebarContent>
 
-            <div className="hidden w-full border-t p-2 md:block">
-                <SidebarTrigger
-                    className="
-            flex h-6 w-full
-            items-center justify-center
-            rounded-md
-            hover:bg-sidebar-accent
-            hover:text-sidebar-accent-foreground
-        "
-                />
-            </div>
             {/* Footer */}
             <SidebarFooter className="border-t">
                 <div className="px-2 py-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">

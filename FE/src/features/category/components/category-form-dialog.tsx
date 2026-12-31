@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+// import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { FormInput } from "@/components/shared/form-input";
-import { FormSelect } from "@/components/shared/form-input-select";
 import { FormCheckbox } from "@/components/shared/form-checkbox";
 
 
@@ -28,6 +27,7 @@ import {
 } from "../services/category.schema";
 
 import type { Category } from "../types";
+import { toast } from "@/lib/toast";
 
 interface CategoryFormDialogProps {
     open: boolean;

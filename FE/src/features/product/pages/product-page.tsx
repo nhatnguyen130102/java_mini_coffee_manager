@@ -21,12 +21,16 @@ import type {
     ProductQueryParams,
     ProductSearchField,
 } from "../types";
+import { toast } from "@/lib/toast";
 
 const SEARCH_FIELDS: ToolbarOption[] = [
     { value: "name", label: "Tên" },
     { value: "unit", label: "Đơn vị" },
     { value: "imageUrl", label: "Hình ảnh" },
     { value: "description", label: "Mô tả" },
+    { value: "category", label: "Danh mục" },
+    { value: "code", label: "Code" },
+
 ];
 
 const ACTIVE_OPTIONS: ToolbarOption[] = [

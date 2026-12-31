@@ -35,7 +35,7 @@ export interface ProductPayload {
     active?: boolean;
 }
 
-export type ProductSearchField = "name" | "unit" | "imageUrl" | "description";
+export type ProductSearchField = "name" | "unit" | "imageUrl" | "description" | "category" | "code";
 
 export type ProductActiveFilter = "all" | "true" | "false";
 

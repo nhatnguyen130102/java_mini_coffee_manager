@@ -3,20 +3,25 @@
 
 <head>
   <meta charset="UTF-8" />
-    <script>
-      (function () {
-        const key = "coffee-theme";
-        const saved = localStorage.getItem(key) || "system";
-        const isDark =
-          saved === "dark" ||
-          (saved === "system" &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.classList.toggle("dark", isDark);
-      })();
-    </script>
+  <script>
+    (function () {
+      const modeKey = "coffee-color-mode";
+      const themeKey = "coffee-color-theme";
+      const mode = localStorage.getItem(modeKey) || "system";
+      const theme = localStorage.getItem(themeKey) || "coffee";
+      const isDark =
+        mode === "dark" ||
+        (mode === "system" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+      const root = document.documentElement;
+      root.dataset.theme = theme;
+      root.classList.toggle("dark", isDark);
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>fe</title>
+  <title>COFFEE</title>
 </head>
 
 <body>

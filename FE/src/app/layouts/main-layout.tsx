@@ -5,14 +5,21 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppFooter } from "@/components/layout/app-footer";
 import { AppHeader } from "@/components/layout/app-header";
 import { useAuth } from "@/features/auth";
+import { SidebarToggle } from "@/components/ui/sidebar-toggle";
+import type { CSSProperties } from "react";
 
 export function MainLayout() {
     const { user } = useAuth();
 
     return (
-        <SidebarProvider>
+        <SidebarProvider
+            style={{
+                "--sidebar-width": "280px",
+                "--sidebar-width-icon": "64px",
+            } as CSSProperties}
+        >
             <AppSidebar permissions={user?.permissions} />
-
+            <SidebarToggle />
             <SidebarInset className="min-w-0 flex-1 overflow-x-hidden">
                 <AppHeader />
 

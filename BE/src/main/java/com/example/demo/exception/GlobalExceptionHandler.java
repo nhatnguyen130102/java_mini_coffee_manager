@@ -24,7 +24,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiResponse<Void>> handleConflict(DataIntegrityViolationException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error("Dữ liệu bị trùng hoặc vi phạm ràng buộc"));
+                .body(ApiResponse.error("Không thể thực hiện thao tác do dữ liệu bị trùng hoặc đang được sử dụng."));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

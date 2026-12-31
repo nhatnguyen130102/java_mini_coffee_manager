@@ -3,16 +3,20 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/app/providers/theme-provider";
+
 import { DropdownMenuIcons } from "../ui/dropdown-menu-icons";
 import { useNavigate } from "react-router";
 import { useAuth } from "@/features/auth";
+import { ThemeSwitcher } from "../shared/theme-switcher";
 
 export function AppHeader() {
-    const { theme, setTheme } = useTheme();
+    const { mode, setMode } = useTheme();
     const { logout } = useAuth();
     const navigate = useNavigate();
+
     function onPersonal(): void {
         console.log("Đã bấm nút Tài khoản");
+        navigate("/profile", { replace: true });
     }
 
     function handleLogout(): void {
@@ -20,8 +24,14 @@ export function AppHeader() {
         navigate("/login", { replace: true });
     }
 
+    const isDark =
+        mode === "dark" ||
+        (mode === "system" &&
+            typeof window !== "undefined" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+
     return (
-        <header className="sticky top-0 z-10 flex h-14 w-full shrink-0 items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:px-6">
+        <header className="sticky top-0 z-10 flex h-16 w-full shrink-0 items-center justify-between border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:px-6">
             <div className="flex min-w-0 items-center gap-3">
                 {/* Chỉ hiển thị trên mobile */}
                 <div className="flex items-center gap-2 md:hidden">
@@ -34,17 +44,19 @@ export function AppHeader() {
                 </div>
             </div>
 
-            <div>
+            <div className="flex items-center gap-1.5">
+                {/* Nút chọn bộ màu (coffee / matcha / terracotta / navy / burgundy) */}
+                <ThemeSwitcher />
+
+                {/* Nút đổi nhanh Sáng / Tối 1-click */}
                 <Button
                     variant="ghost"
                     size="icon"
                     className="size-8 shrink-0"
                     aria-label="Đổi giao diện sáng tối"
-                    onClick={() =>
-                        setTheme(theme === "dark" ? "light" : "dark")
-                    }
+                    onClick={() => setMode(isDark ? "light" : "dark")}
                 >
-                    {theme === "dark" ? (
+                    {isDark ? (
                         <Sun className="size-4" />
                     ) : (
                         <Moon className="size-4" />
@@ -59,7 +71,6 @@ export function AppHeader() {
                     onAccount={() => onPersonal()}
                     onSignOut={handleLogout}
                 />
-
             </div>
         </header>
     );

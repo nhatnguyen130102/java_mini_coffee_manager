@@ -1,6 +1,7 @@
 import type { UserResponse } from "@/types/api.types";
 
 const ACCESS_TOKEN_KEY = "cm_access_token";
+const REFRESH_TOKEN_KEY = "cm_refresh_token";
 const USER_KEY = "cm_user";
 
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
@@ -24,7 +25,6 @@ export function isAccessTokenValid(
     if (!token?.trim()) return false;
 
     const payload = decodeJwtPayload(token);
-
     if (!payload) return false;
 
     if (typeof payload.exp !== "number") {
@@ -34,6 +34,12 @@ export function isAccessTokenValid(
     return payload.exp * 1000 > Date.now();
 }
 
+export function isRefreshTokenValid(
+    token: string | null
+): token is string {
+    return isAccessTokenValid(token);
+}
+
 export const tokenStorage = {
     getAccessToken(): string | null {
         return localStorage.getItem(ACCESS_TOKEN_KEY);
@@ -41,8 +47,15 @@ export const tokenStorage = {
     setAccessToken(token: string): void {
         localStorage.setItem(ACCESS_TOKEN_KEY, token);
     },
+    getRefreshToken(): string | null {
+        return localStorage.getItem(REFRESH_TOKEN_KEY);
+    },
+    setRefreshToken(token: string): void {
+        localStorage.setItem(REFRESH_TOKEN_KEY, token);
+    },
     clearAuth(): void {
         localStorage.removeItem(ACCESS_TOKEN_KEY);
+        localStorage.removeItem(REFRESH_TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
     },
     getUser(): UserResponse | null {

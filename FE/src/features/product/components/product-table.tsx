@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SortingState } from "@tanstack/react-table";
 
 import { DataTable, type SortParam } from "@/components/ui/data-table";
@@ -37,6 +37,12 @@ export function ProductTable({
     onDelete,
     className,
 }: ProductTableProps) {
+    const [selectProducts, setSelectProducts] = useState<Product[]>([]);
+
+    useEffect(() => {
+        console.log("SELECTPRODUCTSSSSSS", selectProducts)
+    }, [selectProducts])
+
     const columns = useMemo(
         () =>
             getProductColumns({
@@ -62,6 +68,8 @@ export function ProductTable({
             onPageChange={onPageChange}
             onPageSizeChange={onPageSizeChange}
             emptyText="Không tìm thấy sản phẩm phù hợp."
+            selectable
+            onSelectionChange={setSelectProducts}
         />
     );
 }

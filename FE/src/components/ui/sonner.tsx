@@ -1,47 +1,51 @@
-import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { Toaster as Sonner, type ToasterProps } from "sonner";
+import {
+  CheckCircle2,
+  Info,
+  AlertTriangle,
+  XCircle,
+  Loader2,
+} from "lucide-react";
+import { useTheme } from "@/app/providers/theme-provider";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+  // Đọc colorTheme để ép re-sync nếu cần, đồng thời luôn giữ toast ở nền sáng
+  const { colorTheme } = useTheme();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
+      key={colorTheme}
+      theme="light"
+      position="top-right"
+      richColors={false}
+      closeButton
+      duration={3500}
+      visibleToasts={4}
+      gap={12}
       icons={{
-        success: (
-          <CircleCheckIcon className="size-4" />
-        ),
-        info: (
-          <InfoIcon className="size-4" />
-        ),
-        warning: (
-          <TriangleAlertIcon className="size-4" />
-        ),
-        error: (
-          <OctagonXIcon className="size-4" />
-        ),
-        loading: (
-          <Loader2Icon className="size-4 animate-spin" />
-        ),
+        success: <CheckCircle2 className="size-5 text-emerald-600" />,
+        info: <Info className="size-5 text-sky-600" />,
+        warning: <AlertTriangle className="size-5 text-amber-600" />,
+        error: <XCircle className="size-5 text-rose-600" />,
+        loading: <Loader2 className="size-5 animate-spin text-primary" />,
       }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast:
+            "!rounded-xl !border !border-border/70 !bg-popover !text-popover-foreground !shadow-lg !p-4 !gap-3",
+          title: "!text-sm !font-semibold !leading-5",
+          description: "!text-xs !text-muted-foreground !leading-relaxed",
+          closeButton:
+            "!rounded-full !border-border !bg-background !text-muted-foreground hover:!text-foreground",
+          actionButton:
+            "!rounded-lg !bg-primary !text-primary-foreground !font-medium",
+          cancelButton:
+            "!rounded-lg !bg-muted !text-muted-foreground",
         },
       }}
       {...props}
     />
-  )
-}
+  );
+};
 
-export { Toaster }
+export { Toaster };

@@ -1,14 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
     useTable,
     type ColumnDef,
     type ColumnFiltersState,
     type PaginationState,
     type RowData,
+    type RowSelectionState,
     type SortingState,
     type Updater,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, X } from "lucide-react";
 
 import {
     Table,
@@ -18,11 +19,13 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { PaginationMeta } from "@/types/api.types";
 import { features, type DataTableFeatures } from "./data-table-features";
 import { DataTablePagination } from "./data-table-pagination";
+import { Button } from "../button";
 
 export interface SortParam {
     sortBy: string;
@@ -41,12 +44,29 @@ export interface DataTableProps<TData extends RowData> {
     onSortingChange?: (sorting: SortingState) => void;
     onSortChange?: (sort: SortParam | null) => void;
 
+    /** Cột STT mặc định bật */
+    showIndex?: boolean;
+    indexHeader?: string;
+
+    /** Bật checkbox chọn từng row */
+    selectable?: boolean;
+    /** Controlled danh sách item đã chọn (nếu cần đồng bộ từ ngoài) */
+    selectedRows?: TData[];
+    /** Trả về danh sách item đã được check */
+    onSelectionChange?: (rows: TData[]) => void;
+
     isLoading?: boolean;
     isFetching?: boolean;
     skeletonRows?: number;
     emptyText?: string;
     getRowId?: (originalRow: TData, index: number) => string;
     className?: string;
+
+
+    /** Slot thao tác hàng loạt khi có row được chọn */
+    renderSelectionActions?: (selectedRows: TData[]) => ReactNode;
+    /** Nút bỏ chọn nhanh */
+    onClearSelection?: () => void;
 }
 
 type Align = "left" | "center" | "right";
@@ -78,15 +98,23 @@ export function DataTable<TData extends RowData>({
     sorting: controlledSorting,
     onSortingChange,
     onSortChange,
+    showIndex = true,
+    indexHeader = "#",
+    selectable = false,
+    selectedRows,
+    onSelectionChange,
     isLoading = false,
     isFetching = false,
     skeletonRows = 5,
     emptyText = "Không có dữ liệu",
     getRowId,
     className,
+    renderSelectionActions,
+    onClearSelection,
 }: DataTableProps<TData>) {
     const [internalSorting, setInternalSorting] = useState<SortingState>([]);
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+    const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [internalPagination, setInternalPagination] =
         useState<PaginationState>({
             pageIndex: 0,
@@ -131,11 +159,113 @@ export function DataTable<TData extends RowData>({
         }
     };
 
+    const tableColumns = useMemo<ColumnDef<DataTableFeatures, TData>[]>(() => {
+        const prefix: ColumnDef<DataTableFeatures, TData>[] = [];
+
+        if (selectable) {
+            prefix.push({
+                id: "__select",
+                header: ({ table: tbl }) => {
+                    const isAll = tbl.getIsAllPageRowsSelected();
+                    const isSome = tbl.getIsSomePageRowsSelected();
+                    return (
+                        <div className="flex items-center justify-center">
+                            <Checkbox
+                                checked={isAll}
+                                indeterminate={isSome && !isAll}
+                                onCheckedChange={(checked) =>
+                                    tbl.toggleAllPageRowsSelected(checked === true)
+                                }
+                                aria-label="Chọn tất cả trên trang"
+                            />
+                        </div>
+                    );
+                },
+                cell: ({ row }) => (
+                    <div className="flex items-center justify-center">
+                        <Checkbox
+                            checked={row.getIsSelected()}
+                            disabled={!row.getCanSelect()}
+                            onCheckedChange={(checked) =>
+                                row.toggleSelected(checked === true)
+                            }
+                            aria-label={`Chọn dòng ${row.index + 1}`}
+                        />
+                    </div>
+                ),
+                enableSorting: false,
+                meta: { align: "center" },
+            });
+        }
+
+        if (showIndex) {
+            const page = isServerPagination
+                ? Math.max(pagination!.page ?? 1, 1)
+                : effectivePagination.pageIndex + 1;
+            const pageSize = Math.max(effectivePagination.pageSize, 1);
+
+            prefix.push({
+                id: "__index",
+                header: indexHeader,
+                enableSorting: false,
+                meta: { align: "center" },
+                cell: ({ row }) => (
+                    <span className="font-medium text-muted-foreground tabular-nums">
+                        {(page - 1) * pageSize + row.index + 1}
+                    </span>
+                ),
+            });
+        }
+
+        return [...prefix, ...columns];
+    }, [
+        selectable,
+        showIndex,
+        indexHeader,
+        isServerPagination,
+        pagination,
+        effectivePagination.pageIndex,
+        effectivePagination.pageSize,
+        columns,
+    ]);
+
+    const handleRowSelectionChange = (updater: Updater<RowSelectionState>) => {
+        setRowSelection((prev) => {
+            const next = resolveUpdater(updater, prev);
+            if (onSelectionChange) {
+                const selectedIds = new Set(
+                    Object.keys(next).filter((key) => next[key])
+                );
+                const items = data.filter((row, idx) => {
+                    const id = getRowId ? getRowId(row, idx) : String(idx);
+                    return selectedIds.has(id);
+                });
+                onSelectionChange(items);
+            }
+            return next;
+        });
+    };
+
+    // Đồng bộ nếu parent truyền controlled selectedRows
+    useEffect(() => {
+        if (!selectedRows) return;
+        const nextState: RowSelectionState = {};
+        const selectedSet = new Set(selectedRows);
+        data.forEach((row, idx) => {
+            if (selectedSet.has(row)) {
+                const id = getRowId ? getRowId(row, idx) : String(idx);
+                nextState[id] = true;
+            }
+        });
+        setRowSelection(nextState);
+    }, [selectedRows, data, getRowId]);
+
     const table = useTable({
         features,
         data,
-        columns,
+        columns: tableColumns,
         getRowId,
+        enableRowSelection: selectable,
         manualPagination: isServerPagination,
         manualSorting: isServerSorting,
         pageCount: isServerPagination
@@ -143,10 +273,12 @@ export function DataTable<TData extends RowData>({
             : undefined,
         onSortingChange: commitSorting,
         onColumnFiltersChange: setColumnFilters,
+        onRowSelectionChange: handleRowSelectionChange,
         onPaginationChange: commitPagination,
         state: {
             sorting,
             columnFilters,
+            rowSelection,
             pagination: effectivePagination,
         },
     });
@@ -199,6 +331,22 @@ export function DataTable<TData extends RowData>({
     const rows = table.getRowModel().rows;
     const isRefreshing = isFetching && !isLoading;
 
+    const selectedIds = useMemo(
+        () => new Set(Object.keys(rowSelection).filter((key) => rowSelection[key])),
+        [rowSelection]
+    );
+
+    const currentSelectedRows = useMemo(
+        () =>
+            data.filter((row, idx) => {
+                const id = getRowId ? getRowId(row, idx) : String(idx);
+                return selectedIds.has(id);
+            }),
+        [data, getRowId, selectedIds]
+    );
+
+    const selectedCount = selectedIds.size;
+
     return (
         <div className="space-y-3">
             <div
@@ -209,6 +357,35 @@ export function DataTable<TData extends RowData>({
                     className
                 )}
             >
+                {selectable && selectedCount > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-accent/50 px-4 py-2 text-sm">
+                        <div className="flex items-center gap-2">
+                            <span className="font-medium text-foreground tabular-nums">
+                                Đã chọn {selectedCount} mục
+                            </span>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                                onClick={() => {
+                                    setRowSelection({});
+                                    onSelectionChange?.([]);
+                                    onClearSelection?.();
+                                }}
+                            >
+                                <X className="mr-1 h-3.5 w-3.5" />
+                                Bỏ chọn
+                            </Button>
+                        </div>
+
+                        {renderSelectionActions && (
+                            <div className="flex flex-wrap items-center gap-2">
+                                {renderSelectionActions(currentSelectedRows)}
+                            </div>
+                        )}
+                    </div>
+                )}
                 <Table>
                     <TableHeader className="sticky top-0 z-10 bg-muted">
                         {table.getHeaderGroups().map((headerGroup) => (
@@ -278,8 +455,7 @@ export function DataTable<TData extends RowData>({
                                                     <span className="shrink-0">
                                                         {sorted === "asc" ? (
                                                             <ArrowUp className="h-3.5 w-3.5" />
-                                                        ) : sorted ===
-                                                            "desc" ? (
+                                                        ) : sorted === "desc" ? (
                                                             <ArrowDown className="h-3.5 w-3.5" />
                                                         ) : (
                                                             <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />
@@ -307,7 +483,7 @@ export function DataTable<TData extends RowData>({
                                         key={`skeleton-${rowIndex}`}
                                         className="hover:bg-transparent"
                                     >
-                                        {columns.map((_, colIndex) => (
+                                        {tableColumns.map((_, colIndex) => (
                                             <TableCell
                                                 key={`skeleton-${rowIndex}-${colIndex}`}
                                                 className="py-3 first:pl-4 last:pr-4"
@@ -322,6 +498,11 @@ export function DataTable<TData extends RowData>({
                             rows.map((row) => (
                                 <TableRow
                                     key={row.id}
+                                    data-state={
+                                        row.getIsSelected()
+                                            ? "selected"
+                                            : undefined
+                                    }
                                     className="transition-colors hover:bg-muted/50"
                                 >
                                     {row.getVisibleCells().map((cell) => {
@@ -348,7 +529,7 @@ export function DataTable<TData extends RowData>({
                         ) : (
                             <TableRow className="hover:bg-transparent">
                                 <TableCell
-                                    colSpan={columns.length}
+                                    colSpan={tableColumns.length}
                                     className="h-24 text-center text-sm text-muted-foreground"
                                 >
                                     {emptyText}

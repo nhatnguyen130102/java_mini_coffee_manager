@@ -38,6 +38,9 @@ export const authApi = {
             : res.data.data;
 
         tokenStorage.setAccessToken(data.accessToken);
+        if (data.refreshToken) {
+            tokenStorage.setRefreshToken(data.refreshToken);
+        }
 
         if (data.user) {
             tokenStorage.setUser(data.user);

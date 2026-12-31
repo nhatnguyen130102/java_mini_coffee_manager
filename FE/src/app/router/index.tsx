@@ -39,6 +39,7 @@ import RolePage from "@/features/role/pages/role-page";
 import RoleFunctionPermissionPage from "@/features/role-function-permission/pages/role-function-permission-page";
 import SidebarFunctionMappingPage from "@/features/sidebar-function-mapping/pages/sidebar-function-mapping-page";
 import UnitPage from "@/features/unit/pages/unit-page";
+import ProfilePage from "@/features/profile/pages/profile-page";
 function PlaceholderPage() {
     return <div>Trang đang được phát triển</div>;
 }
@@ -77,6 +78,10 @@ export const router = createBrowserRouter([
                     {
                         path: "/dashboard",
                         element: <DashboardPage />,
+                    },
+                    {
+                        path: "/profile",
+                        element: <ProfilePage />,
                     },
                     {
                         path: "/products",

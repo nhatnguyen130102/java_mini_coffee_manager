@@ -14,11 +14,13 @@ import com.example.demo.service.AuthService;
 import com.example.demo.service.UserService;
 import com.example.demo.viewModel.authVM.AuthResponse;
 import com.example.demo.viewModel.authVM.LoginRequest;
+import com.example.demo.viewModel.authVM.RefreshTokenRequest;
 import com.example.demo.viewModel.userVM.UserCreateRequest;
 import com.example.demo.viewModel.userVM.UserCreateVM;
 import com.example.demo.viewModel.userVM.UserResponseVM;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -44,6 +46,13 @@ public class AuthController {
             @RequestBody LoginRequest request) {
 
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refresh(
+            @Valid @RequestBody RefreshTokenRequest request) {
+
+        return ResponseEntity.ok(authService.refresh(request));
     }
 
     @PostMapping("/register")
